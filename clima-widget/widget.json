@@ -1,0 +1,33 @@
+{"skill": "b2231ac8.fd32d3bf", "harness": "1.1", 
+ "name": "Clima Comparado",
+ "prompt": "quiero un widget del clima para mi iphone que compare los climas de varias apps y páginas webs y haga un informe general, que diga cuál es el más acertado teniendo en cuenta varios datos, con uv y clima de próximas horas y días. Va a ser el del cuadrado. Que cambie cuando amanece, de día, a la tarde, al atardecer y de noche, y si llueve, hay sol, nublado, etc.",
+ "look": {
+  "level": 3,
+  "style": "Cielo y fuentes",
+  "idea": "Qué tiempo hace y qué fuente acierta más",
+  "hero": "La temperatura que combina las 6 fuentes",
+  "archetype": "number",
+  "palette": "degradé de cielo según hora y clima, tinta blanca, sol amarillo",
+  "type": "default, light hero"
+ },
+ "hosts": [
+  "api.open-meteo.com",
+  "previous-runs-api.open-meteo.com",
+  "aviationweather.gov"
+ ],
+ "location": true,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 60
+  },
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 30
+  }
+ ]
+}
