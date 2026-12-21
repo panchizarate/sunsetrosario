@@ -1,8 +1,8 @@
 {
- "skill": "b2231ac8.a8500096",
+ "skill": "b2231ac8.6b6e92de",
  "harness": "1.1",
  "name": "Clima Comparado",
- "prompt": "quiero un widget del clima para mi iphone que compare los climas de varias apps y páginas webs y haga un informe general, que diga cuál es el más acertado teniendo en cuenta varios datos, con uv y clima de próximas horas y días. Va a ser el del cuadrado. Que cambie cuando amanece, de día, a la tarde, al atardecer y de noche, y si llueve, hay sol, nublado, etc. Con la ubicación, el signito del clima actual y en grados centígrados, sin mostrar la sigla de la fuente ganadora. Al tocar el widget cambia lo que muestra: próximas horas, próximos días y detalle de hoy.",
+ "prompt": "quiero un widget del clima para mi iphone que compare los climas de varias apps y páginas webs y haga un informe general, que diga cuál es el más acertado teniendo en cuenta varios datos, con uv y clima de próximas horas y días. Va a ser el del cuadrado. Que cambie cuando amanece, de día, a la tarde, al atardecer y de noche, y si llueve, hay sol, nublado, etc. Con la ubicación, el signito del clima actual y en grados centígrados, sin mostrar la sigla de la fuente ganadora. Al tocar el widget cambia lo que muestra: próximas horas, más tarde (cada 3 horas), próximos días y detalle de hoy.",
  "look": {
   "level": 3,
   "style": "Cielo y fuentes",

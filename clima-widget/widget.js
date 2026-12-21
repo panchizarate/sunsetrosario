@@ -63,7 +63,7 @@ const judge = (past, metars, here) => {
   return { rank, station: String(near[0].name ?? near[0].icaoId).split(",")[0], seen: far(near[0]) < 0.25 ? { at: last.obsTime * 1000, kind: /TS/.test(wx) ? "storm" : /SN/.test(wx) ? "snow" : /RA|DZ/.test(wx) ? "rain" : null } : null };
 };
 
-const VIEWS = ["horas", "dias", "hoy"];   // lo que muestra la parte de abajo; cada toque pasa a la siguiente
+const VIEWS = ["horas", "tarde", "dias", "hoy"];   // lo que muestra la parte de abajo; cada toque pasa a la siguiente vista
 const phaseOf = (w, t) => { const day = w.days.filter(d => d.rise - 12 * HOUR < t && d.rise).find(d => t < d.set + 35 * MIN) ?? null;
   return !day || t < day.rise - 30 * MIN ? "noche" : t < day.rise + 60 * MIN ? "amanecer" : t < day.set - 150 * MIN ? "dia" : t < day.set - 45 * MIN ? "tarde" : "atardecer"; };
 const sunUp = (w, t) => w.days.some(d => t >= d.rise && t < d.set);
@@ -99,7 +99,7 @@ widget = {
   },
   actions: {
     async refresh(ctx) { await widget.load(ctx); },
-    swap(ctx) { ctx.state.view = VIEWS[(VIEWS.indexOf(ctx.state.view) + 1) % 3]; },
+    swap(ctx) { ctx.state.view = VIEWS[(VIEWS.indexOf(ctx.state.view) + 1) % VIEWS.length]; },
   },
   leftOut: { small: ["refresh"], medium: ["refresh"], large: ["swap"], extraLarge: ["swap"] },
   // El cielo cambia cada hora, y también justo al amanecer y al atardecer.
@@ -119,20 +119,21 @@ widget = {
     const weekday = d => DIAS[partsOf(dayOf(d.at + 12 * HOUR, zone)).weekday];
     const glyph = (kind, day = true) => ZStack({ height: 21 }, skyGlyph(kind, 17, INK, SUN, WET, !day));
     const cells = (list, make) => HStack({ spacing: 0, maxWidth: "infinity" }, list.map((x, i) => [i ? Spacer({ minLength: 0 }) : null, VStack({ spacing: 2 }, make(x))]));
-    const hours = n => cells(w.hours.filter(h => h.at > ctx.now).slice(0, n), h => [soft(clock(h.at), 13, { ...digits, fixedSize: true }), glyph(h.kind, sunUp(w, h.at)), t(deg(h.temp) + "°", 13, "semibold", { ...digits, fixedSize: true })]);
+    const ahead = w.hours.filter(h => h.at > ctx.now), later = n => ahead.filter((_, i) => i >= n + 2 && (i - n - 2) % 3 === 0).slice(0, n);   // later: sigue donde terminan las próximas horas, cada 3 h
+    const hours = (n, list = ahead.slice(0, n)) => cells(list, h => [soft(clock(h.at), 13, { ...digits, fixedSize: true }), glyph(h.kind, sunUp(w, h.at)), t(deg(h.temp) + "°", 13, "semibold", { ...digits, fixedSize: true })]);
     const coming = w.days.filter(d => d.at > ctx.now), today = v.today;
     const days = n => cells(coming.slice(0, n), d => [soft(weekday(d), 13, { fixedSize: true }), glyph(d.kind), t(f === "small" ? deg(d.hi) + "°" : deg(d.hi) + "/" + deg(d.lo), 13, "semibold", { ...digits, fixedSize: true })]);
     const hero = font => t(temp, font, "light", { contentTransition: "numericText", accentable: true });
     const place = font => HStack({ spacing: 4, ...LEFT }, t(s.place || "Acá", font, "semibold", { minScale: 0.7 }), Icon("navigation-arrow", { rotation: 90, font: 17, style: "fill", color: INK, label: "Tu ubicación" }));
     const sign = font => skyGlyph(v.kind, font, INK, SUN, WET, !v.up), range = v.range;
-    // La tercera vista: el detalle de hoy. Todo el widget toma el toque: lo pidió así.
+    // La última vista: el detalle de hoy. Todo el widget toma el toque: lo pidió así.
     const some = (x, end) => (x == null ? "–" : Math.round(x) + end), feels = some(hour.feels, "°"), rain = some(today?.rain, "%");
     const pairs = [["Máx/Mín", today ? deg(today.hi) + "°/" + deg(today.lo) + "°" : "–"], ["Sensación", feels], ["Lluvia hoy", rain]];
     const sunset = today ? formatOf("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone }).format(new Date(today.set)) : "–";
     const detail = f === "small" ? VStack({ spacing: 2, maxWidth: "infinity" }, pairs.map(([a, b]) => HStack({ spacing: 0, maxWidth: "infinity" }, soft(a), Spacer({ minLength: 0 }), t(b, 13, "semibold", digits))))
       : cells([["Sensación", "thermometer", feels], ["Lluvia hoy", "drop", rain], ["Viento", "wind", some(hour.wind, " km/h")], ["Atardecer", "sun-horizon", sunset]], x => [soft(x[0], 13, { fixedSize: true }), ZStack({ height: 21 }, Icon(x[1], { font: 17, style: "fill", color: INK })), t(x[2], 13, "semibold", { ...digits, fixedSize: true })]);
-    const LABEL = s.view === "horas" ? "Ver los próximos días" : s.view === "dias" ? "Ver el detalle de hoy" : "Ver las próximas horas";
-    const strip = n => ZStack({ height: 54, maxWidth: "infinity" }, s.view === "horas" ? hours(n[0]) : s.view === "dias" ? days(n[1]) : detail);
+    const LABEL = s.view === "horas" ? "Ver más tarde, cada 3 horas" : s.view === "tarde" ? "Ver los próximos días" : s.view === "dias" ? "Ver el detalle de hoy" : "Ver las próximas horas";
+    const strip = n => ZStack({ height: 54, maxWidth: "infinity" }, s.view === "horas" ? hours(n[0]) : s.view === "tarde" ? hours(n[0], later(n[0])) : s.view === "dias" ? days(n[1]) : detail);
     const tap = (...kids) => Button({ action: "swap", ...FULL, label: LABEL }, VStack({ align: "leading", spacing: 0, ...FULL }, kids));
     if (f === "small") return root(0, 0, 0, tap(place(15), HStack({ spacing: 0, ...LEFT }, hero(34), Spacer({ minLength: 0 }), VStack({ align: "trailing", spacing: 0 }, sign(20), t("UV " + v.uv, 13, "medium"))), Spacer({ minLength: 0 }), strip([ctx.units.hours === 12 ? 3 : 4, 3])));
     if (f === "medium") return root(0, 0, 0, tap(HStack({ align: "top", spacing: 0, ...LEFT }, VStack({ align: "leading", spacing: 0 }, place(15), HStack({ spacing: 12, margin: { top: -2 } }, hero(34), sign(28))), Spacer({ minLength: 0 }), VStack({ align: "leading", spacing: 6, width: 124, frameAlign: "leading" }, t(WORDS[v.kind], 13, "semibold"), t("UV " + v.uv + " " + uvWord(v.uv), 13), soft(range))), Spacer({ minLength: 0 }), strip([7, 5])));
