@@ -1,16 +1,16 @@
 {
- "skill": "b2231ac8.b6d4fdab",
+ "skill": "b2231ac8.d42d83da",
  "harness": "1.1",
  "name": "Accesos Claude",
- "prompt": "un widget como el de ChatGPT pero para Claude, que no sea como el normal de Claude, con charla normal, Code y proyectos; profesional, sin tanto color",
+ "prompt": "un widget de accesos para Claude: el saludo 'Hola, charlemos' en letra de revista, el loguito de Claude, y tres botones de contorno fino: charla, Code y proyectos; profesional",
  "look": {
   "level": 3,
-  "style": "Grafito",
+  "style": "Contorno",
   "idea": "Entrar a Claude con un toque",
-  "hero": "El botón de charlar",
-  "archetype": "tiles",
-  "palette": "grafito, tinta blanca y un acento azul en el botón principal",
-  "type": "default"
+  "hero": "El saludo",
+  "archetype": "headline",
+  "palette": "negro, tinta blanca, el destello coral",
+  "type": "serif en el saludo, el resto default"
  },
  "hosts": [],
  "location": false,

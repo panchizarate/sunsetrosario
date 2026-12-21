@@ -2,7 +2,7 @@
  "level": 3,
  "use": "personal",
  "core": "three one-tap doors into Claude: a normal chat, Claude Code, and projects",
- "asked": "like the ChatGPT launcher widget but for Claude; more professional, not so much color",
+ "asked": "black, thin outlines, serif greeting 'Hola, charlemos', three round buttons, a small Claude logo; approved mockup",
  "theme": false,
  "build": "pet",
  "things": [
@@ -15,12 +15,12 @@
  ],
  "ideas": [
   {
-   "name": "Grafito",
-   "body": "one wide capsule in a calm blue and two graphite circles with line icons",
+   "name": "Contorno",
+   "body": "a serif greeting on black over three thin-outlined circles, the coral burst beside it",
    "holds": "blue capsule = chat, graphite circles = code and projects",
    "detail": "no logo",
    "own": false,
-   "ground": "#1B1E25, #2B303A, #3A5A9C, #FFFFFF, dark #121419",
+   "ground": "#0E0F12, #FFFFFF, #D97757, dark #0E0F12",
    "type": "default",
    "rows": "icon and word",
    "fit": 5,
@@ -62,5 +62,6 @@
    "fit": 3,
    "calm": false
   }
- ]
+ ],
+ "ownLook": true
 }
