@@ -63,6 +63,7 @@ const judge = (past, metars, here) => {
   return { rank, station: String(near[0].name ?? near[0].icaoId).split(",")[0], seen: far(near[0]) < 0.25 ? { at: last.obsTime * 1000, kind: /TS/.test(wx) ? "storm" : /SN/.test(wx) ? "snow" : /RA|DZ/.test(wx) ? "rain" : null } : null };
 };
 
+const VIEWS = ["horas", "dias", "hoy"];   // lo que muestra la parte de abajo; cada toque pasa a la siguiente
 const phaseOf = (w, t) => { const day = w.days.filter(d => d.rise - 12 * HOUR < t && d.rise).find(d => t < d.set + 35 * MIN) ?? null;
   return !day || t < day.rise - 30 * MIN ? "noche" : t < day.rise + 60 * MIN ? "amanecer" : t < day.set - 150 * MIN ? "dia" : t < day.set - 45 * MIN ? "tarde" : "atardecer"; };
 const sunUp = (w, t) => w.days.some(d => t >= d.rise && t < d.set);
@@ -77,7 +78,7 @@ widget = {
     const lat = here.latitude.toFixed(2), lon = here.longitude.toFixed(2), at = "latitude=" + lat + "&longitude=" + lon + "&timeformat=unixtime&timezone=auto", b = (v, d) => (+v + d).toFixed(2);
     const [all, base, past, metars] = await Promise.all([
       get("models", "https://api.open-meteo.com/v1/forecast?" + at + "&hourly=temperature_2m,precipitation,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=6&models=" + MODELS),
-      get("sun", "https://api.open-meteo.com/v1/forecast?" + at + "&hourly=uv_index&daily=uv_index_max,sunrise,sunset&forecast_days=6"),
+      get("sun", "https://api.open-meteo.com/v1/forecast?" + at + "&hourly=uv_index,apparent_temperature,wind_speed_10m&daily=uv_index_max,precipitation_probability_max,sunrise,sunset&forecast_days=6"),
       get("past", "https://previous-runs-api.open-meteo.com/v1/forecast?" + at + "&hourly=temperature_2m_previous_day1,precipitation_previous_day1,wind_speed_10m_previous_day1&past_days=" + DAYS_BACK + "&forecast_days=1&models=" + MODELS).catch(() => null),
       get("station", "https://aviationweather.gov/api/data/metar?bbox=" + [b(lat, -0.7), b(lon, -0.7), b(lat, 0.7), b(lon, 0.7)].join(",") + "&format=json&hours=" + DAYS_BACK * 24).catch(() => null)]);
     // Si hoy falla la comparación, vale la última del mismo lugar.
@@ -86,19 +87,19 @@ widget = {
     // Peso de cada fuente: la que menos erra pesa más.
     const weights = SOURCES.map((_, i) => { const r = judged?.rank.find(r => r.i === i); return judged ? (r ? 1 / Math.max(0.4, r.score) ** 2 : 0.05) : 1; });
     const row = (part, name, k) => SOURCES.map(([id]) => all[part][name + "_" + id]?.[k] ?? null);
-    const hours = all.hourly.time.map((t, k) => ({ at: t * 1000, temp: blend(row("hourly", "temperature_2m", k), weights), kind: vote(row("hourly", "weather_code", k).map(kindOf), weights), uv: base.hourly.uv_index?.[k] ?? 0, each: row("hourly", "temperature_2m", k) }));
+    const hours = all.hourly.time.map((t, k) => ({ at: t * 1000, temp: blend(row("hourly", "temperature_2m", k), weights), kind: vote(row("hourly", "weather_code", k).map(kindOf), weights), uv: base.hourly.uv_index?.[k] ?? 0, feels: base.hourly.apparent_temperature?.[k] ?? null, wind: base.hourly.wind_speed_10m?.[k] ?? null, each: row("hourly", "temperature_2m", k) }));
     if (!hours.some(h => h.temp != null)) throw new Error("no temperatures");
     const days = all.daily.time.map((t, k) => { const rains = row("daily", "precipitation_sum", k), a = t * 1000, light = hours.filter(h => h.at >= a + 8 * HOUR && h.at <= a + 20 * HOUR).map(h => h.kind), n = {};
       for (const x of light) n[x] = (n[x] ?? 0) + 1;
       const top = Object.keys(n).sort((x, y) => n[y] - n[x]), wet = blend(rains.map(r => (r == null ? null : r >= 1 ? 1 : 0)), weights) >= 0.5;
       return { at: a, hi: blend(row("daily", "temperature_2m_max", k), weights), lo: blend(row("daily", "temperature_2m_min", k), weights), kind: wet ? (light.includes("storm") ? "storm" : light.includes("snow") ? "snow" : "rain") : top.find(x => !isWet(x)) ?? "cloud",
-        votes: rains.filter(r => r != null && r >= 1).length, of: rains.filter(r => r != null).length, uv: base.daily.uv_index_max?.[k] ?? null, rise: base.daily.sunrise[k] * 1000, set: base.daily.sunset[k] * 1000 }; }).filter(d => d.hi != null && d.lo != null);
+        votes: rains.filter(r => r != null && r >= 1).length, of: rains.filter(r => r != null).length, uv: base.daily.uv_index_max?.[k] ?? null, rain: base.daily.precipitation_probability_max?.[k] ?? null, rise: base.daily.sunrise[k] * 1000, set: base.daily.sunset[k] * 1000 }; }).filter(d => d.hi != null && d.lo != null);
     ctx.state.w = { zone: all.timezone, hours: hours.filter(h => h.temp != null && h.at > ctx.now - 2 * HOUR).slice(0, 36), days };
     ctx.state.judged = judged; ctx.state.place = here.place?.city ?? here.place?.name ?? ""; ctx.state.lost = false;
   },
   actions: {
     async refresh(ctx) { await widget.load(ctx); },
-    swap(ctx) { ctx.state.view = ctx.state.view === "horas" ? "dias" : "horas"; },
+    swap(ctx) { ctx.state.view = VIEWS[(VIEWS.indexOf(ctx.state.view) + 1) % 3]; },
   },
   leftOut: { small: ["refresh"], medium: ["refresh"], large: ["swap"], extraLarge: ["swap"] },
   // El cielo cambia cada hora, y también justo al amanecer y al atardecer.
@@ -124,9 +125,17 @@ widget = {
     const hero = font => t(temp, font, "light", { contentTransition: "numericText", accentable: true });
     const place = font => HStack({ spacing: 4, ...LEFT }, t(s.place || "Acá", font, "semibold", { minScale: 0.7 }), Icon("navigation-arrow", { rotation: 90, font: 17, style: "fill", color: INK, label: "Tu ubicación" }));
     const sign = font => skyGlyph(v.kind, font, INK, SUN, WET, !v.up), range = v.range;
-    const flip = n => Button({ action: "swap", maxWidth: "infinity", label: s.view === "horas" ? "Ver los próximos días" : "Ver las próximas horas" }, ZStack({ height: 54, maxWidth: "infinity" }, s.view === "horas" ? hours(n[0]) : days(n[1])));
-    if (f === "small") return root(0, 0, 0, place(15), HStack({ spacing: 0, ...LEFT }, hero(34), Spacer({ minLength: 0 }), VStack({ align: "trailing", spacing: 0 }, sign(20), t("UV " + v.uv, 13, "medium"))), Spacer({ minLength: 0 }), flip([ctx.units.hours === 12 ? 3 : 4, 3]));
-    if (f === "medium") return root(0, 0, 0, HStack({ align: "top", spacing: 0, ...LEFT }, VStack({ align: "leading", spacing: 0 }, place(15), HStack({ spacing: 12, margin: { top: -2 } }, hero(34), sign(28))), Spacer({ minLength: 0 }), VStack({ align: "leading", spacing: 6, width: 124, frameAlign: "leading" }, t(WORDS[v.kind], 13, "semibold"), t("UV " + v.uv + " " + uvWord(v.uv), 13), soft(range))), Spacer({ minLength: 0 }), flip([7, 5]));
+    // La tercera vista: el detalle de hoy. Todo el widget toma el toque: lo pidió así.
+    const some = (x, end) => (x == null ? "–" : Math.round(x) + end), feels = some(hour.feels, "°"), rain = some(today?.rain, "%");
+    const pairs = [["Máx/Mín", today ? deg(today.hi) + "°/" + deg(today.lo) + "°" : "–"], ["Sensación", feels], ["Lluvia hoy", rain]];
+    const sunset = today ? formatOf("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone }).format(new Date(today.set)) : "–";
+    const detail = f === "small" ? VStack({ spacing: 2, maxWidth: "infinity" }, pairs.map(([a, b]) => HStack({ spacing: 0, maxWidth: "infinity" }, soft(a), Spacer({ minLength: 0 }), t(b, 13, "semibold", digits))))
+      : cells([["Sensación", "thermometer", feels], ["Lluvia hoy", "drop", rain], ["Viento", "wind", some(hour.wind, " km/h")], ["Atardecer", "sun-horizon", sunset]], x => [soft(x[0], 13, { fixedSize: true }), ZStack({ height: 21 }, Icon(x[1], { font: 17, style: "fill", color: INK })), t(x[2], 13, "semibold", { ...digits, fixedSize: true })]);
+    const LABEL = s.view === "horas" ? "Ver los próximos días" : s.view === "dias" ? "Ver el detalle de hoy" : "Ver las próximas horas";
+    const strip = n => ZStack({ height: 54, maxWidth: "infinity" }, s.view === "horas" ? hours(n[0]) : s.view === "dias" ? days(n[1]) : detail);
+    const tap = (...kids) => Button({ action: "swap", ...FULL, label: LABEL }, VStack({ align: "leading", spacing: 0, ...FULL }, kids));
+    if (f === "small") return root(0, 0, 0, tap(place(15), HStack({ spacing: 0, ...LEFT }, hero(34), Spacer({ minLength: 0 }), VStack({ align: "trailing", spacing: 0 }, sign(20), t("UV " + v.uv, 13, "medium"))), Spacer({ minLength: 0 }), strip([ctx.units.hours === 12 ? 3 : 4, 3])));
+    if (f === "medium") return root(0, 0, 0, tap(HStack({ align: "top", spacing: 0, ...LEFT }, VStack({ align: "leading", spacing: 0 }, place(15), HStack({ spacing: 12, margin: { top: -2 } }, hero(34), sign(28))), Spacer({ minLength: 0 }), VStack({ align: "leading", spacing: 6, width: 124, frameAlign: "leading" }, t(WORDS[v.kind], 13, "semibold"), t("UV " + v.uv + " " + uvWord(v.uv), 13), soft(range))), Spacer({ minLength: 0 }), strip([7, 5])));
 
     const xl = f === "extraLarge", wide = f === "extraWide", again = Button({ action: "refresh" }, Icon("arrow-clockwise", { label: "Actualizar", font: 17, color: SOFT, width: 32, height: 32, frameAlign: "topTrailing" }));
     const rainLine = today && today.votes ? "Lluvia: " + today.votes + " de " + today.of : "Sin lluvia hoy";
