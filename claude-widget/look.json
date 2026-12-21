@@ -1,7 +1,66 @@
-{"level": 4, "use": "personal", "core": "three one-tap doors into Claude: a normal chat, Claude Code, and projects", "asked": "like the ChatGPT launcher widget (one wide button, two round ones) but for Claude, not the usual Claude look, more color, prettier", "theme": false, "build": "pet", "things": ["speech bubble", "terminal prompt", "folder", "door", "key cap", "paint"],
-"ideas": [
-{"name": "Tres colores", "body": "one wide capsule and two circles, each its own vivid flat color on a deep plum ground", "holds": "coral capsule = chat, violet circle = code, teal circle = projects", "detail": "no logo", "own": false, "ground": "#24123D, #FF7A59, #7C5CFF, #19C2A8, #FFFFFF, dark #1A0C2E", "type": "rounded", "rows": "icon and word", "fit": 5, "calm": false},
-{"name": "Burbujas", "body": "three speech bubbles in warm tones on pale peach", "holds": "each bubble opens one place", "detail": "no faces", "own": false, "ground": "#FFE8DC, #3A1430, #E2553D, dark #2A1220", "type": "rounded", "rows": "bubble and word", "fit": 3, "calm": false},
-{"name": "Teclas", "body": "three flat key caps in lime, sky and coral on ink", "holds": "each key opens one place", "detail": "no bevel", "own": false, "ground": "#11151C, #C9F53B, #6EC5FF, #FF8A70, dark #0B0E13", "type": "default", "rows": "key and word", "fit": 4, "calm": false},
-{"name": "Blanco", "body": "white card, ink words, one coral icon", "holds": "three rows", "detail": "no color ground", "own": false, "ground": "#FFFFFF, #1A1A1A, #D9532F, dark #1F1F1F", "type": "default", "rows": "icon and word", "fit": 3, "calm": true}
-]}
+{
+ "level": 3,
+ "use": "personal",
+ "core": "three one-tap doors into Claude: a normal chat, Claude Code, and projects",
+ "asked": "like the ChatGPT launcher widget but for Claude; more professional, not so much color",
+ "theme": false,
+ "build": "pet",
+ "things": [
+  "speech bubble",
+  "terminal prompt",
+  "folder",
+  "door",
+  "key cap",
+  "paint"
+ ],
+ "ideas": [
+  {
+   "name": "Grafito",
+   "body": "one wide capsule in a calm blue and two graphite circles with line icons",
+   "holds": "blue capsule = chat, graphite circles = code and projects",
+   "detail": "no logo",
+   "own": false,
+   "ground": "#1B1E25, #2B303A, #3A5A9C, #FFFFFF, dark #121419",
+   "type": "default",
+   "rows": "icon and word",
+   "fit": 5,
+   "calm": true
+  },
+  {
+   "name": "Burbujas",
+   "body": "three speech bubbles in warm tones on pale peach",
+   "holds": "each bubble opens one place",
+   "detail": "no faces",
+   "own": false,
+   "ground": "#FFE8DC, #3A1430, #E2553D, dark #2A1220",
+   "type": "rounded",
+   "rows": "bubble and word",
+   "fit": 3,
+   "calm": false
+  },
+  {
+   "name": "Teclas",
+   "body": "three flat key caps in lime, sky and coral on ink",
+   "holds": "each key opens one place",
+   "detail": "no bevel",
+   "own": false,
+   "ground": "#11151C, #C9F53B, #6EC5FF, #FF8A70, dark #0B0E13",
+   "type": "default",
+   "rows": "key and word",
+   "fit": 4,
+   "calm": false
+  },
+  {
+   "name": "Blanco",
+   "body": "white card, ink words, one coral icon",
+   "holds": "three rows",
+   "detail": "no color ground",
+   "own": false,
+   "ground": "#FFFFFF, #1A1A1A, #D9532F, dark #1F1F1F",
+   "type": "default",
+   "rows": "icon and word",
+   "fit": 3,
+   "calm": false
+  }
+ ]
+}

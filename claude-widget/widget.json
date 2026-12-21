@@ -1,1 +1,20 @@
-{"skill": "b2231ac8.b20bfa11", "harness": "1.1", "name": "Claude a Color", "prompt": "un widget como el de ChatGPT pero para Claude, que no sea como el normal de Claude: más color y más lindo, con charla normal, Code y otra cosa", "look": {"level": 4, "style": "Tres colores", "idea": "Entrar a Claude con un toque, por color", "hero": "El botón de charlar", "archetype": "tiles", "palette": "violeta profundo; coral a rosa, violeta a azul, turquesa a verde", "type": "rounded"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": []}
+{
+ "skill": "b2231ac8.b6d4fdab",
+ "harness": "1.1",
+ "name": "Accesos Claude",
+ "prompt": "un widget como el de ChatGPT pero para Claude, que no sea como el normal de Claude, con charla normal, Code y proyectos; profesional, sin tanto color",
+ "look": {
+  "level": 3,
+  "style": "Grafito",
+  "idea": "Entrar a Claude con un toque",
+  "hero": "El botón de charlar",
+  "archetype": "tiles",
+  "palette": "grafito, tinta blanca y un acento azul en el botón principal",
+  "type": "default"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": []
+}
