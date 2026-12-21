@@ -21,13 +21,13 @@ const dayOf = (when, zone) => {   // NaN when there is no date: null, "", a text
 };
 const partsOf = day => { const d = new Date(day * DAY); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, n: d.getUTCDate(), weekday: d.getUTCDay() }; };   // weekday: 0 is Sunday
 // Las 6 fuentes que se comparan. id: el nombre del modelo en Open-Meteo.
-const SOURCES = [["ecmwf_ifs025", "ECMWF", "Europa"], ["gfs_seamless", "GFS", "EE. UU."], ["icon_seamless", "ICON", "Alemania"], ["meteofrance_seamless", "ARPEGE", "Francia"], ["ukmo_seamless", "UKMO", "R. Unido"], ["gem_seamless", "GEM", "Canadá"]];
+const SOURCES = [["ecmwf_ifs025", "Europeo"], ["gfs_seamless", "EE. UU."], ["icon_seamless", "Alemán"], ["meteofrance_seamless", "Francés"], ["ukmo_seamless", "Británico"], ["gem_seamless", "Canadiense"]];
 const MODELS = SOURCES.map(s => s[0]).join(","), DAYS_BACK = 5, HOUR = 3600000, MIN = 60000;
 const INK = "#FFFFFF", SOFT = "#FFFFFFE0", TRACK = "#FFFFFF33", SUN = "#FFD98A", WET = "#A9DCFF";
 const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 const SKIES = { amanecer: ["#3A4A8A", "#8E4F7E", "#B04C40"], dia: ["#1558B0", "#1F66B8", "#2A6FB8"], tarde: ["#23609F", "#5E6A86", "#98592F"], atardecer: ["#43296B", "#A23A60", "#BC4829"], noche: ["#070D24", "#131C42", "#1F2C60"],
   nublado: ["#46586D", "#506377", "#596C80"], nocheNublada: ["#141A2B", "#253048", "#36425C"], lluvia: ["#22344B", "#314860", "#3F5B77"], lluviaNoche: ["#0F1829", "#1A2840", "#283C58"], tormenta: ["#17172E", "#2D2949", "#443C66"], niebla: ["#4C5863", "#56626D", "#606C77"], nieve: ["#3A5478", "#456087", "#506C93"] };
-const WORDS = { clear: "Despejado", partly: "Algo nublado", cloud: "Nublado", fog: "Niebla", rain: "Lluvia", snow: "Nieve", storm: "Tormenta" };
+const WORDS = { clear: "Despejado", partly: "Con nubes", cloud: "Nublado", fog: "Niebla", rain: "Lluvia", snow: "Nieve", storm: "Tormenta" };
 const kindOf = c => (c == null ? null : c <= 1 ? "clear" : c === 2 ? "partly" : c === 3 ? "cloud" : c <= 48 ? "fog" : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : c >= 95 ? "storm" : "rain");
 const isWet = k => k === "rain" || k === "snow" || k === "storm";
 const uvWord = v => (v < 3 ? "bajo" : v < 6 ? "moderado" : v < 8 ? "alto" : v < 11 ? "muy alto" : "extremo");
@@ -113,7 +113,7 @@ widget = {
     const root = (sceneSize, x, y, ...kids) => ZStack({ ...FULL, fullBleed: true, padding: 0, tint: SUN, color: INK, containerBackground: { linear: SKIES[v.sky], from: "top", to: "bottom" } },
       scene(v, sceneSize, x, y), VStack({ align: "leading", spacing: 0, padding: 20, ...FULL }, kids));
     if (!s.w) return root(44, W - 62, 18, Spacer(), t(ctx.loadError || s.lost ? "Sin cielo todavía" : "Mirando el cielo", 15, "semibold", LEFT));
-    const { w, hour, deg, temp, top } = v, zone = w.zone ?? ctx.timeZone, digits = { monospacedDigit: true };
+    const { w, hour, deg, temp } = v, zone = w.zone ?? ctx.timeZone, digits = { monospacedDigit: true };
     const clock = ms => { const h = +formatOf("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: zone }).format(new Date(ms)); return ctx.units.hours === 12 ? (h % 12 || 12) + (h < 12 ? "am" : "pm") : String(h).padStart(2, "0") + "h"; };
     const weekday = d => DIAS[partsOf(dayOf(d.at + 12 * HOUR, zone)).weekday];
     const glyph = (kind, day = true) => ZStack({ height: 21 }, skyGlyph(kind, 17, INK, SUN, WET, !day));
@@ -122,21 +122,22 @@ widget = {
     const coming = w.days.filter(d => d.at > ctx.now), today = v.today;
     const days = n => cells(coming.slice(0, n), d => [soft(weekday(d), 13, { fixedSize: true }), glyph(d.kind), t(f === "small" ? deg(d.hi) + "°" : deg(d.hi) + "/" + deg(d.lo), 13, "semibold", { ...digits, fixedSize: true })]);
     const hero = font => t(temp, font, "light", { contentTransition: "numericText", accentable: true });
-    const best = err => HStack({ spacing: 4 }, !top ? null : Icon("star", { font: 17, style: "fill", color: SUN, label: "Fuente más acertada" }), t(top ? top.name : "6 fuentes", 13, "medium"), err && top ? soft(top.error) : null);
+    const place = font => HStack({ spacing: 4, ...LEFT }, t(s.place || "Acá", font, "semibold", { minScale: 0.7 }), Icon("navigation-arrow", { rotation: 90, font: 17, style: "fill", color: INK, label: "Tu ubicación" }));
+    const sign = font => skyGlyph(v.kind, font, INK, SUN, WET, !v.up), range = v.range;
     const flip = n => Button({ action: "swap", maxWidth: "infinity", label: s.view === "horas" ? "Ver los próximos días" : "Ver las próximas horas" }, ZStack({ height: 54, maxWidth: "infinity" }, s.view === "horas" ? hours(n[0]) : days(n[1])));
-    if (f === "small") return root(40, W - 57, 18, hero(34), HStack({ spacing: 0, ...LEFT }, t("UV " + v.uv, 13, "medium"), Spacer({ minLength: 0 }), best(false)), Spacer({ minLength: 0 }), flip([ctx.units.hours === 12 ? 3 : 4, 3]));
-    if (f === "medium") return root(52, 122, 15, HStack({ align: "top", spacing: 0, ...LEFT }, hero(34), Spacer({ minLength: 0 }), VStack({ align: "leading", spacing: 6, width: 146, frameAlign: "leading" }, t(WORDS[v.kind], 13, "semibold"), t("UV " + v.uv + " " + uvWord(v.uv), 13), best(true))), Spacer({ minLength: 0 }), flip([7, 5]));
+    if (f === "small") return root(0, 0, 0, place(15), HStack({ spacing: 0, ...LEFT }, hero(34), Spacer({ minLength: 0 }), VStack({ align: "trailing", spacing: 0 }, sign(20), t("UV " + v.uv, 13, "medium"))), Spacer({ minLength: 0 }), flip([ctx.units.hours === 12 ? 3 : 4, 3]));
+    if (f === "medium") return root(0, 0, 0, HStack({ align: "top", spacing: 0, ...LEFT }, VStack({ align: "leading", spacing: 0 }, place(15), HStack({ spacing: 12, margin: { top: -2 } }, hero(34), sign(28))), Spacer({ minLength: 0 }), VStack({ align: "leading", spacing: 6, width: 124, frameAlign: "leading" }, t(WORDS[v.kind], 13, "semibold"), t("UV " + v.uv + " " + uvWord(v.uv), 13), soft(range))), Spacer({ minLength: 0 }), flip([7, 5]));
 
     const xl = f === "extraLarge", wide = f === "extraWide", again = Button({ action: "refresh" }, Icon("arrow-clockwise", { label: "Actualizar", font: 17, color: SOFT, width: 32, height: 32, frameAlign: "topTrailing" }));
-    const rainLine = today && today.votes ? "Lluvia hoy: " + today.votes + " de " + today.of + " fuentes" : "Hoy ninguna fuente ve lluvia";
-    const head = VStack({ align: "leading", spacing: 0, ...LEFT }, HStack({ align: "top", spacing: 0, ...LEFT }, t(s.place || "Acá", 15, "semibold", { ...LEFT, minScale: 0.8 }), wide ? null : again),
-      ZStack({ height: f === "large" ? 41 : 58, margin: { top: wide ? 0 : -12 } }, hero(f === "large" ? 34 : 48)), t(WORDS[v.kind] + " · UV " + v.uv + " " + uvWord(v.uv), 15, "medium"), f === "large" ? null : soft(rainLine, 13, { margin: { top: 8 } }));
-    const title = t(v.rank.judged ? "Fuentes que más aciertan" : "Qué dice cada fuente ahora", 15, "semibold", LEFT), gap = Spacer({ minLength: 0 });
-    const cell = r => HStack({ spacing: 4, maxWidth: "infinity" }, t(r.name, 13, r.first ? "semibold" : "regular"), r.first ? Icon("star", { font: 17, style: "fill", color: SUN, label: "Fuente más acertada" }) : null, Spacer({ minLength: 0 }), t(r.error, 13, r.first ? "semibold" : "regular", digits));
+    const rainLine = today && today.votes ? "Lluvia: " + today.votes + " de " + today.of : "Sin lluvia hoy";
+    const head = VStack({ align: "leading", spacing: 0, ...LEFT }, HStack({ align: "top", spacing: 0, ...LEFT }, place(15), wide ? null : again),
+      ZStack({ height: f === "large" ? 41 : 58, margin: { top: wide ? 0 : -12 } }, hero(f === "large" ? 34 : 48)), t(WORDS[v.kind] + " · UV " + v.uv + " " + uvWord(v.uv), 15, "medium"), f === "large" ? null : soft(range + " · " + rainLine, 13, { minScale: 0.8, margin: { top: 8 } }));
+    const title = t(v.rank.judged ? "Pronósticos que más aciertan" : "Qué dice cada pronóstico", 15, "semibold", LEFT), gap = Spacer({ minLength: 0 });
+    const cell = r => HStack({ spacing: 4, maxWidth: "infinity" }, t(r.name, 13, r.first ? "semibold" : "regular"), Spacer({ minLength: 0 }), t(r.error, 13, r.first ? "semibold" : "regular", digits));
     const table = VStack({ align: "leading", spacing: 8, ...LEFT }, title, HStack({ spacing: 32, maxWidth: "infinity" }, [0, 3].map(a => VStack({ spacing: 5, maxWidth: "infinity" }, v.rank.rows.slice(a, a + 3).map(cell)))));
-    const LX = wide ? 335 : W - 40, bar = LX - 72 - 62 - 48 - 64;
+    const LX = wide ? 335 : W - 40, bar = LX - 86 - 48 - 64;
     const report = h => VStack({ align: "leading", spacing: 0, ...LEFT }, wide ? HStack({ align: "top", spacing: 0, ...LEFT }, title, again) : title, Spacer({ height: 4 }), v.rank.rows.map(r => HStack({ spacing: 0, height: h, maxWidth: "infinity" },
-      t(r.name, 13, r.first ? "semibold" : "regular", { width: 62, frameAlign: "leading" }), soft(r.land, 13, { width: 72, frameAlign: "leading" }),
+      t(r.name, 13, r.first ? "semibold" : "regular", { width: 86, frameAlign: "leading" }),
       ZStack({ align: "leading", width: bar, height: 6 }, Capsule({ fill: TRACK, width: bar, height: 6 }), r.share == null ? null : Capsule({ fill: r.first ? SUN : INK, width: Math.max(6, bar * r.share), height: 6 })),
       t(r.error, 13, "semibold", { ...digits, width: 48, frameAlign: "trailing" }), soft(r.rain, 13, { ...digits, width: 64, frameAlign: "trailing" }))),
       soft(v.rank.judged ? "Error de temperatura y aciertos de lluvia" : "No hay una estación cerca para comparar", 13, { margin: { top: 6 } }));
@@ -150,7 +151,7 @@ widget = {
   },
   lockScreen: {
     circular: ctx => { const v = look(ctx); return v.w ? VStack({ spacing: 0 }, skyGlyph(v.kind, 17, INK, INK, INK, !v.up), t0(v.deg(v.hour.temp) + "°", 20)) : Icon("cloud-sun", { font: 28, label: "Clima" }); },
-    rectangular: ctx => { const v = look(ctx); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, v.w ? [t0(v.temp + " " + WORDS[v.kind], 15), Text("UV " + v.uv + " " + uvWord(v.uv), { font: 15, lineLimit: 1 }), Text(v.top ? "Mejor: " + v.top.name + " " + v.top.error : "6 fuentes", { font: 15, lineLimit: 1, color: "secondary" })] : [t0("Clima", 15), Text("Mirando el cielo", { font: 15, lineLimit: 1 })]); },
+    rectangular: ctx => { const v = look(ctx); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, v.w ? [t0(v.temp + " " + WORDS[v.kind], 15), Text("UV " + v.uv + " " + uvWord(v.uv), { font: 15, lineLimit: 1 }), Text(v.range, { font: 15, lineLimit: 1, color: "secondary" })] : [t0("Clima", 15), Text("Mirando el cielo", { font: 15, lineLimit: 1 })]); },
     inline: ctx => { const v = look(ctx); return Text(v.w ? v.temp + " " + WORDS[v.kind] + ", UV " + v.uv : "Clima", { lineLimit: 1 }); },
   },
   extraWide: ctx => widget.render(ctx),
@@ -160,14 +161,15 @@ const t0 = (s, font) => Text(s, { font, weight: "semibold", lineLimit: 1, minSca
 // Lo que cambia con la hora: temperatura, cielo, UV y el orden de las fuentes.
 function look(ctx) {
   const { w, judged } = ctx.state; if (!w) { const h = new Date(ctx.now).getHours(), up = h >= 7 && h < 19; return { w, up, kind: "clear", sky: up ? "dia" : "noche" }; }
-  const F = ctx.units.temperature === "fahrenheit", comma = n => n.toFixed(1).replace(".", ","), deg = n => String(Math.round(F ? n * 1.8 + 32 : n)).replace("-0", "0");
+  const comma = n => n.toFixed(1).replace(".", ","), deg = n => String(Math.round(n)).replace("-0", "0");
   const hour = w.hours.filter(h => h.at <= ctx.now).pop() ?? w.hours[0], after = w.hours[w.hours.indexOf(hour) + 1], part = Math.min(1, Math.max(0, (ctx.now - hour.at) / HOUR)), now = after ? hour.temp + (after.temp - hour.temp) * part : hour.temp;
   const seen = judged?.seen, kind = seen?.kind && Math.abs(ctx.now - seen.at) < 1.2 * HOUR ? seen.kind : hour.kind, up = sunUp(w, ctx.now);
   const sky = kind === "storm" ? "tormenta" : kind === "rain" ? (up ? "lluvia" : "lluviaNoche") : kind === "snow" ? (up ? "nieve" : "nocheNublada") : kind === "fog" ? (up ? "niebla" : "nocheNublada") : kind === "cloud" ? (up ? "nublado" : "nocheNublada") : phaseOf(w, ctx.now);
   const max = judged ? Math.max(...judged.rank.map(r => r.error)) : 1, left = SOURCES.map((_, i) => i).filter(i => !judged?.rank.some(r => r.i === i));
-  const rows = [...(judged?.rank ?? []).map((r, n) => ({ name: SOURCES[r.i][1], land: SOURCES[r.i][2], first: n === 0, error: "±" + comma(r.error * (F ? 1.8 : 1)) + "°", share: r.error / Math.max(0.1, max), rain: r.rain == null ? "" : Math.round(r.rain * 100) + "%" })),
-    ...left.map(i => ({ name: SOURCES[i][1], land: SOURCES[i][2], first: false, error: judged || hour.each[i] == null ? "–" : deg(hour.each[i]) + "°", share: null, rain: "" }))];
-  return { w, hour: { ...hour, temp: now }, deg, temp: deg(now) + (F ? "°F" : "°C"), kind, up, sky, uv: Math.round(up ? hour.uv + ((after?.uv ?? hour.uv) - hour.uv) * part : 0), top: judged ? rows[0] : null, today: w.days.filter(d => d.at <= ctx.now).pop(), rank: { judged: !!judged, station: judged?.station, rows } };
+  const rows = [...(judged?.rank ?? []).map((r, n) => ({ name: SOURCES[r.i][1], first: n === 0, error: "±" + comma(r.error) + "°", share: r.error / Math.max(0.1, max), rain: r.rain == null ? "" : Math.round(r.rain * 100) + "%" })),
+    ...left.map(i => ({ name: SOURCES[i][1], first: false, error: judged || hour.each[i] == null ? "–" : deg(hour.each[i]) + "°", share: null, rain: "" }))];
+  const today = w.days.filter(d => d.at <= ctx.now).pop();
+  return { w, hour: { ...hour, temp: now }, deg, temp: deg(now) + "°C", kind, up, sky, uv: Math.round(up ? hour.uv + ((after?.uv ?? hour.uv) - hour.uv) * part : 0), today, range: today ? "Máx " + deg(today.hi) + "° Mín " + deg(today.lo) + "°" : "", rank: { judged: !!judged, station: judged?.station, rows } };
 }
 
 // El dibujo de arriba a la derecha: d es su lado, (ox, oy) su esquina.
@@ -180,5 +182,5 @@ function scene(v, d, ox, oy) {
   const high = fill => glyph("high", 0, 0, 1, { fill }), marks = (k, color) => glyph(k, 0.03, 0.08, 1, line(color, d / 18));
   const kids = { clear: night ? [moon, stars] : sun(0, low), partly: [night ? moon : sun(0.06, -0.08), glyph("mid", -0.02, 0.28, 0.8, { fill: day })], cloud: [glyph("mid", -0.08, -0.12, 0.95, { fill: "#FFFFFF59" }), glyph("mid", 0.14, 0.12, 0.9, { fill: day })],
     fog: [high(day), marks("fog", INK)], rain: [high("#CAD6E2"), marks("rain", WET)], snow: [high(day), marks("snow", INK)], storm: [high("#A9A8C8"), glyph("storm", 0, 0, 1, { fill: SUN })] }[v.kind];
-  return ZStack({ align: "topLeading", ...FULL, frameAlign: "topLeading", label: "Cielo" }, kids);
+  return ZStack({ align: "topLeading", ...FULL, frameAlign: "topLeading", label: "Cielo" }, d ? kids : null);
 }
