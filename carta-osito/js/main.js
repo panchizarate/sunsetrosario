@@ -3,7 +3,9 @@
   // Con js/carta.js la página anda sola; publicada, los datos salen de /api/carta y el texto recién a la hora.
   const pedir = async () => { const r = await fetch('api/carta', { cache: 'no-store' }); if (!r.ok) throw new Error('api ' + r.status); return r.json(); };
   const remota = !window.CARTA; let C = window.CARTA, desfase = 0;
-  for (let i = 0; !C; i++) { try { C = await pedir(); desfase = C.ahora - Date.now(); } catch (e) { $('bajada').textContent = 'Buscando al osito…'; await new Promise(f => setTimeout(f, Math.min(8000, 800 * 2 ** i))); } }
+  if (remota) { const p = await window.PEDIDO; if (p) { C = p.datos; desfase = C.ahora - p.llego; } }
+  const alzarTelon = () => document.documentElement.classList.add('lista-escena');
+  for (let i = 0; !C; i++) { try { C = await pedir(); desfase = C.ahora - Date.now(); } catch (e) { $('bajada').textContent = 'Buscando al osito…'; $('cuenta').style.visibility = 'hidden'; alzarTelon(); await new Promise(f => setTimeout(f, Math.min(8000, 800 * 2 ** i))); } }
   const ahora = () => Date.now() + desfase;
   const espera = ms => new Promise(f => setTimeout(f, ms)), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const texto = () => remota ? C.texto : new TextDecoder().decode(Uint8Array.from(atob(C.sobre), (c, i) => c.charCodeAt(0) ^ C.clave.charCodeAt(i % C.clave.length)));
@@ -116,5 +118,8 @@
   addEventListener('pointermove', e => escena && escena.puntero(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1), { passive: true });
   let alto = 0, ancho = 0; addEventListener('resize', () => { if (innerWidth === ancho && Math.abs(innerHeight - alto) < 130) return; ancho = innerWidth; alto = innerHeight; escena && escena.medir(); alScroll(); });
   window.__carta = { escena, texto };
-  if (modo === 'espera') tic();
+  $('cuenta').style.visibility = ''; if (modo === 'espera') tic();
+  // Se muestra recién con la letra cargada y el osito ya dibujado.
+  await Promise.race([Promise.all(['700 40px Shantell', '500 17px Shantell'].map(f => document.fonts.load(f, 'á'))).catch(() => 0), espera(2500)]);
+  requestAnimationFrame(() => requestAnimationFrame(alzarTelon));
 })();
