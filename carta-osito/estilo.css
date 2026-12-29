@@ -61,6 +61,7 @@ h1{margin:0;font-weight:700;font-size:clamp(34px,9.4vw,54px);line-height:1.05;le
 #firma{position:relative;display:flex;align-items:center;gap:12px;min-height:calc(var(--renglon)*2);font-size:52px;line-height:1}
 #nombre-firma{clip-path:inset(-20% 101% -20% 0);transition:clip-path .9s linear}
 .corazon{fill:var(--cereza);scale:0;transition:scale .5s .8s cubic-bezier(.2,1.5,.4,1)}
+.volador{position:absolute;width:30px;height:28px;fill:#e0415c;pointer-events:none;z-index:2}
 .huella{fill:#9a5a2c;margin:0 6px 0 auto;width:70px;height:65px;rotate:12deg;opacity:0;scale:1.7}
 .firmada #nombre-firma{clip-path:inset(-20% -10% -20% 0)}
 .firmada .corazon{scale:1;animation:late 2s 2s ease-in-out infinite}

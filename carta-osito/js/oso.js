@@ -187,21 +187,21 @@ window.crearOso = function (T, CAPAS) {
     const aro = pelo(.215, .03, .215, { a: '#fff2ea', largo: .05 }); aro.position.y = .01; gorro.add(aro); }
 
   // --- Animación ---
-  const e = { cab: V(.3, 0, 0), incl: .1, izq: V(-.2, .5, 1), der: V(.4, .4, .95), gorro: 0, ojos: 1, salto: 0 };
-  const obj = { cab: V(.3, 0, 0), incl: .1, izq: V(-.2, .5, 1), der: V(.4, .4, .95), gorro: 0, ojos: 1, salto: 0 };
+  const e = { cab: V(.3, 0, 0), incl: .1, izq: V(-.2, .5, 1), der: V(.4, .4, .95), gorro: 0, ojos: 1, salto: 0, rol: 0 };
+  const obj = { cab: V(.3, 0, 0), incl: .1, izq: V(-.2, .5, 1), der: V(.4, .4, .95), gorro: 0, ojos: 1, salto: 0, rol: 0 };
   const ABAJO = V(0, -1, 0), tmp = V(), q = new T.Quaternion();
   let parpadeo = 2;
   function apuntar(b, meta) {
-    tmp.copy(meta).sub(oso.position); tmp.applyAxisAngle(V(1, 0, 0), -torso.rotation.x); tmp.sub(b.position);
+    tmp.copy(meta).sub(oso.position); tmp.applyAxisAngle(V(1, 0, 0), -torso.rotation.x); tmp.applyAxisAngle(V(0, 0, 1), -torso.rotation.z); tmp.sub(b.position);
     const l = tmp.length(); q.setFromUnitVectors(ABAJO, tmp.normalize()); b.quaternion.copy(q); b.scale.y = T.MathUtils.clamp(l / LARGO, .8, 1.5);
   }
   function actualizar(dt, t) {
     const k = 1 - Math.exp(-dt * 7), k2 = 1 - Math.exp(-dt * 16);
     e.cab.lerp(obj.cab, k); e.incl += (obj.incl - e.incl) * k; e.izq.lerp(obj.izq, k2); e.der.lerp(obj.der, k2);
-    e.gorro += (obj.gorro - e.gorro) * k; e.ojos += (obj.ojos - e.ojos) * k2; e.salto += (obj.salto - e.salto) * k;
+    e.gorro += (obj.gorro - e.gorro) * k; e.ojos += (obj.ojos - e.ojos) * k2; e.salto += (obj.salto - e.salto) * k; e.rol += (obj.rol - e.rol) * k;
     const resp = Math.sin(t * 1.9) * .012, br = Math.abs(Math.sin(t * 5.2)) * e.salto;
     oso.position.y = br * .13; oso.scale.set(1 - br * .015, 1 + resp + br * .03, 1 - br * .015);
-    torso.rotation.x = e.incl; torso.rotation.z = Math.sin(t * 1.1) * .012;
+    torso.rotation.x = e.incl; torso.rotation.z = Math.sin(t * 1.1) * .012 + e.rol;
     cabeza.rotation.set(e.cab.x + Math.sin(t * 1.3) * .012, e.cab.y, e.cab.z + Math.sin(t * .8) * .018);
     orejas.forEach((o, i) => { o.rotation.z = (i ? -.42 : .42) + Math.sin(t * 5.2 + i) * .07 * e.salto + Math.sin(t * .9 + i) * .02; });
     apuntar(brazos[0], e.izq); apuntar(brazos[1], e.der);

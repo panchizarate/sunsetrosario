@@ -49,6 +49,16 @@
     const caja = $('texto'); caja.textContent = '';
     texto().split(/\n+/).forEach(l => { const p = document.createElement('p'); l.trim().split(/\s+/).forEach((w, i) => { if (i) p.append(' '); const s = document.createElement('span'); s.className = 'w'; s.textContent = w; p.append(s); }); caja.append(p); });
   }
+  // Las palabras de amor sueltan corazones cuando se escriben.
+  const AMOR = /^(amo|feliz|besos?|besitos|abrazos?|corazón|hermosos|mejor|quiero)\b/i;
+  function suelta(w) {
+    if (!w.animate) return; const h = $('hoja'), x = w.offsetLeft + w.offsetWidth / 2, y = w.offsetTop;
+    for (let i = 0; i < 4; i++) {
+      const s = document.querySelector('#firma .corazon').cloneNode(true); s.setAttribute('class', 'volador'); s.setAttribute('aria-hidden', 'true'); s.style.left = x + 'px'; s.style.top = y + 'px'; h.append(s);
+      const dx = (i - 1.5) * 24 + Math.random() * 14, e = .4 + Math.random() * .45;
+      s.animate([{ transform: 'translate(-50%,0) scale(0)', opacity: 1 }, { transform: `translate(calc(-50% + ${dx * .6}px),-34px) scale(${e * 1.15})`, opacity: 1, offset: .35 }, { transform: `translate(calc(-50% + ${dx}px),${-80 - Math.random() * 40}px) scale(${e}) rotate(${dx}deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 600, delay: i * 90, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' }).onfinish = () => s.remove();
+    }
+  }
   let apuro = false, manual = false;
   async function escribir() {
     const pal = [...document.querySelectorAll('.w')], lap = $('lapiz'), hoja = $('hoja'); apuro = quieto; manual = false; lap.classList.add('si');
@@ -57,6 +67,7 @@
       const n = w.textContent.length, dur = Math.min(420, 55 + n * 30); w.style.setProperty('--t', dur + 'ms'); w.classList.add('ya');
       const x = w.offsetLeft, y = w.offsetTop + w.offsetHeight * .8; lap.style.transitionDuration = '.05s,.4s'; lap.style.transform = `translate(${x}px,${y}px)`;
       await espera(20); lap.style.transitionDuration = dur + 'ms,.4s'; lap.style.transform = `translate(${x + w.offsetWidth}px,${y - 4 + Math.random() * 6}px) rotate(${Math.random() * 8 - 4}deg)`;
+      if (AMOR.test(w.textContent)) suelta(w);
       if (!manual) { const b = w.getBoundingClientRect().bottom, lim = innerHeight * .74; if (b > lim) scrollBy({ top: b - innerHeight * .6, behavior: 'smooth' }); }
       await espera(dur + (/[.…]$/.test(w.textContent) ? 420 : /,$/.test(w.textContent) ? 190 : 25));
     }
