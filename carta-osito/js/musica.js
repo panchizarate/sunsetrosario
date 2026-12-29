@@ -12,8 +12,8 @@ window.crearMusica = function () {
     timer = setTimeout(vuelta, (b + 3) * n * 1000);
   }
   return {
-    tocar() { try { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); sal = ctx.createGain(); sal.gain.value = on ? .75 : 0; const e = ctx.createDelay(1), f = ctx.createGain(); e.delayTime.value = .23; f.gain.value = .26; sal.connect(ctx.destination); sal.connect(e); e.connect(f); f.connect(e); f.connect(ctx.destination); } ctx.resume(); if (!timer) vuelta(); } catch (e) { /* sin audio la carta funciona igual */ } },
-    alternar() { on = !on; if (ctx) sal.gain.linearRampToValueAtTime(on ? .75 : 0, ctx.currentTime + .2); return on; },
+    tocar() { try { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); sal = ctx.createGain(); sal.gain.value = on ? 1.7 : 0; const e = ctx.createDelay(1), f = ctx.createGain(); e.delayTime.value = .23; f.gain.value = .26; sal.connect(ctx.destination); sal.connect(e); e.connect(f); f.connect(e); f.connect(ctx.destination); } ctx.resume(); if (!timer) vuelta(); } catch (e) { /* sin audio la carta funciona igual */ } },
+    alternar() { on = !on; if (ctx) sal.gain.linearRampToValueAtTime(on ? 1.7 : 0, ctx.currentTime + .2); return on; },
     oculta(si) { if (ctx) si ? ctx.suspend() : ctx.resume(); }
   };
 };

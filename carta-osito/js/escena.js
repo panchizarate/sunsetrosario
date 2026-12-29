@@ -316,7 +316,7 @@ window.crearEscena = function (lienzo, nombre) {
     toca(cx, cy) { ray.setFromCamera(new T.Vector2(cx / vw * 2 - 1, 1 - cy / vh * 2), cam); for (const [m, rr] of [[oso.cabeza, .85], [oso.torso, .95]]) { m.getWorldPosition(bola.center); bola.center.y += m === oso.cabeza ? .35 : .55; bola.radius = rr; if (ray.ray.intersectsSphere(bola)) return true; } return false; },
     reaccion(q) { if (q === 'espia') espia = 2.1; else { saludo = 1.8; oso.cabeza.getWorldPosition(aux); corazones(7, aux.clone().add(V(0, .5, .6)), .7); } },
     cabeza() { oso.cabeza.getWorldPosition(aux); aux.x += .62; aux.y += .82; aux.project(cam); return [(aux.x * .5 + .5) * vw, (.5 - aux.y * .5) * vh]; },
-    corazones: n => corazones(n, V(0, 1.2, 1.2), 1.5), _paso: paso
+    corazones: n => corazones(n, V(0, 1.2, 1.2), 1.5), _paso: paso, _capas: oso.capas
   };
   return api;
 };
