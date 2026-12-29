@@ -1,0 +1,84 @@
+@font-face{font-family:Shantell;src:url(fuentes/shantell-sans.woff2) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:Mansalva;src:url(fuentes/mansalva.woff2) format("woff2");font-display:swap}
+:root{
+  --noche:#0c3340;--rosa:#ffc9c2;--blanco:#fff6f2;--cereza:#d1203f;--cereza-osc:#97102b;
+  --papel:#fffbfa;--tinta:#22367d;--renglon:36px;
+  --salida:cubic-bezier(.16,1,.3,1)
+}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--noche);height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;color-scheme:dark;background:linear-gradient(#0a2c39,#1f6470 45%,#e79b92 62%,#54402f 64%,#2c2a2b);background-attachment:fixed;color:var(--blanco);font:500 17px/1.45 Shantell,"Trebuchet MS",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+#escena,#velo{position:fixed;inset:0;width:100%;height:100%;height:100lvh}
+#escena{touch-action:pan-y;cursor:pointer}
+#velo{pointer-events:none;background:linear-gradient(#08263166,#08263100 30%,#0000 60%,#160f14b8 100%);transition:opacity 1s}
+main{overflow-x:clip;position:relative;z-index:2;pointer-events:none}
+button{pointer-events:auto;font:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blanco);outline-offset:4px}
+
+#portada{height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;
+  padding:max(9svh,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(5svh,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));transition:opacity .5s}
+.arriba{max-width:600px;text-shadow:0 1px 16px #06202be0,0 0 3px #06202b80}
+h1{margin:0;font-weight:700;font-size:clamp(34px,9.4vw,54px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+#bajada{margin:12px auto 0;max-width:30ch;font-size:clamp(17px,4.6vw,20px);text-wrap:balance}
+.abajo{min-height:92px;display:grid;place-items:center}
+#cuenta{display:flex;gap:clamp(14px,5vw,34px)}
+#cuenta div{display:grid;justify-items:center;min-width:58px}
+#cuenta b{font-size:clamp(40px,12vw,60px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+#cuenta span{font-size:15px;margin-top:4px;color:var(--rosa)}
+#cuenta b.cambia{animation:cambia .45s var(--salida)}
+@keyframes cambia{from{transform:translateY(-.16em);opacity:.35}}
+
+#abrir,#abrazo{min-height:58px;padding:14px 32px 15px;border-radius:30px 34px 28px 36px;background:var(--cereza);color:#fff;font-weight:700;font-size:21px;box-shadow:0 5px 0 var(--cereza-osc),0 16px 30px #1b050c73;transition:transform .15s,box-shadow .15s}
+#abrir{animation:llega .9s var(--salida) both,late 2.2s 1.4s ease-in-out infinite}
+#abrir:active,#abrazo:active{transform:translateY(4px);box-shadow:0 1px 0 var(--cereza-osc),0 6px 14px #1b050c73}
+@keyframes llega{from{transform:translateY(40px);opacity:0}}
+@keyframes late{0%,30%,100%{scale:1}10%{scale:1.06}20%{scale:1.01}25%{scale:1.04}}
+[data-modo=lista] h1,[data-modo=lista] #bajada{animation:llega .9s var(--salida) both}
+[data-modo=abriendo] #portada,[data-modo=abriendo] #velo{opacity:0}
+
+#globo{position:fixed;left:0;top:0;z-index:3;max-width:230px;padding:10px 16px 11px;border-radius:20px 22px 20px 5px;background:var(--papel);color:var(--tinta);font-weight:600;font-size:17px;line-height:1.25;opacity:0;pointer-events:none;transition:opacity .2s;transform-origin:0 100%}
+#globo.si{opacity:1}
+#sonido{position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#0c3340b3;color:var(--blanco)}
+#sonido[aria-pressed=true] .tacha{display:none}
+@media(max-width:899px){[data-modo=carta] #sonido{position:absolute}} /* no tapa la carta al leer */
+
+#lectura{padding:43svh 12px 0;display:grid;justify-items:center}
+#hoja{pointer-events:auto;position:relative;width:min(100%,620px);outline:0;color:var(--tinta);
+  padding:calc(var(--renglon)*1.5) 22px calc(var(--renglon)*2) 50px;border-radius:5px 7px 4px 6px;
+  font:24px/var(--renglon) Mansalva,"Comic Sans MS",cursive;
+  background:
+    linear-gradient(90deg,#0000 37px,#f0808f 37px 38.5px,#0000 38.5px),
+    linear-gradient(#0000 calc(var(--renglon) - 1.5px),#bcd8e6 0) 0 11px/100% var(--renglon),
+    var(--papel);
+  box-shadow:0 1px 0 #e6cfcb,0 24px 60px #12070c8c;
+  animation:hoja 1.2s var(--salida) both;transform-origin:50% 0}
+@keyframes hoja{from{transform:translateY(34svh) rotateX(-38deg) scale(.55);opacity:0}30%{opacity:1}}
+#texto p{margin:0 0 var(--renglon)}
+#texto p:first-child{font-size:1.36em;line-height:var(--renglon)}
+.w{display:inline-block;clip-path:inset(-20% 106% -30% -5%);transition:clip-path var(--t,.2s) linear}
+.w.ya{clip-path:inset(-20% -10% -30% -5%)}
+#firma{position:relative;display:flex;align-items:center;gap:12px;min-height:calc(var(--renglon)*2);font-size:52px;line-height:1}
+#nombre-firma{clip-path:inset(-20% 101% -20% 0);transition:clip-path .9s linear}
+.corazon{fill:var(--cereza);scale:0;transition:scale .5s .8s cubic-bezier(.2,1.5,.4,1)}
+.huella{fill:#9a5a2c;margin:0 6px 0 auto;width:70px;height:65px;rotate:12deg;opacity:0;scale:1.7}
+.firmada #nombre-firma{clip-path:inset(-20% -10% -20% 0)}
+.firmada .corazon{scale:1;animation:late 2s 2s ease-in-out infinite}
+.firmada .huella{opacity:.85;scale:1;transition:scale .22s 1.5s cubic-bezier(.5,0,1,.6),opacity .1s 1.5s}
+#lapiz{position:absolute;left:0;top:0;margin:-74px 0 0 -2px;opacity:0;pointer-events:none;transition:transform .16s linear,opacity .4s}
+#lapiz.si{opacity:1}
+#final{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;padding:0 20px max(6svh,env(safe-area-inset-bottom));transition:opacity .4s;visibility:hidden}
+.firmada~#final{visibility:visible}
+#releer{min-height:46px;padding:8px 18px;border-radius:24px;background:#0c3340b3;color:var(--blanco);font-weight:600}
+[data-modo=abrazo] #final{opacity:0;pointer-events:none}
+
+@media(min-width:900px){
+  [data-modo=carta] #velo,[data-modo=final] #velo,[data-modo=abrazo] #velo{opacity:.35}
+  #lectura{padding:9svh max(5vw,20px) 0;justify-items:end}
+  #hoja{width:min(54vw,680px);font-size:26px;--renglon:40px;padding-left:72px;padding-right:44px;background:
+    linear-gradient(90deg,#0000 54px,#f0808f 54px 55.5px,#0000 55.5px),
+    linear-gradient(#0000 calc(var(--renglon) - 1.5px),#bcd8e6 0) 0 12px/100% var(--renglon),var(--papel)}
+  #final{width:100%}
+}
+@media(max-height:560px){#portada{padding-block:18px}h1{font-size:30px}#cuenta b{font-size:34px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}

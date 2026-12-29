@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Una carta para vos</title>
+<meta name="claude:search" content="Una carta que escribe un osito de peluche en la playa, de noche. Muestra una cuenta regresiva; al llegar la hora hay fuegos artificiales, el osito entrega el sobre y la carta se escribe sola a mano. Se puede tocar al osito y recibir un abrazo. Escena 3D interactiva, tarjeta de cumpleaños.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0c3340">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-modo="espera">
+<canvas id="escena" aria-hidden="true"></canvas>
+<div id="velo" aria-hidden="true"></div>
+<div id="globo" role="status"></div>
+
+<button id="sonido" type="button" aria-pressed="true" aria-label="Música" hidden>
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="tacha" d="M3 3l18 18"/></svg>
+</button>
+
+<main>
+  <section id="portada">
+    <div class="arriba">
+      <h1 id="titulo">Una carta para vos</h1>
+      <p id="bajada"></p>
+    </div>
+    <div class="abajo">
+      <div id="cuenta" role="timer" aria-live="off">
+        <div><b id="d">0</b><span>días</span></div>
+        <div><b id="h">00</b><span>horas</span></div>
+        <div><b id="m">00</b><span>minutos</span></div>
+        <div><b id="s">00</b><span>segundos</span></div>
+      </div>
+      <button id="abrir" type="button" hidden>Abrir la carta</button>
+    </div>
+  </section>
+
+  <section id="lectura" hidden>
+    <article id="hoja" tabindex="-1">
+      <div id="texto"></div>
+      <div id="firma">
+        <span id="nombre-firma"></span>
+        <svg class="corazon" viewBox="0 0 32 30" width="38" height="36" aria-label="corazón" role="img"><path d="M16 28C5 20 1.5 14 2 8.5 2.5 3.5 8 .8 12.5 3.3 14.3 4.3 15.5 6 16 7.5c.8-2 2.3-3.7 4.5-4.6C25 1 30 4 30 9c0 6-5 11.5-14 19Z"/></svg>
+        <svg class="huella" viewBox="0 0 64 60" width="84" height="78" aria-hidden="true"><path d="M32 27c9 0 18 9 18 18 0 7-5 11-10 10-3-.6-5-1.5-8-1.5s-5 .9-8 1.5c-5 1-10-3-10-10 0-9 9-18 18-18Z"/><ellipse cx="9" cy="28" rx="6.5" ry="8.5" transform="rotate(-24 9 28)"/><ellipse cx="23" cy="13" rx="7" ry="10" transform="rotate(-8 23 13)"/><ellipse cx="41" cy="13" rx="7" ry="10" transform="rotate(8 41 13)"/><ellipse cx="55" cy="28" rx="6.5" ry="8.5" transform="rotate(24 55 28)"/></svg>
+      </div>
+      <svg id="lapiz" viewBox="0 0 90 90" width="78" height="78" aria-hidden="true"><path fill="#ffd9a8" d="M2 88 9 66l15 15Z"/><path fill="#22367d" d="m2 88 3-9 6 6Z"/><path fill="#d1203f" d="M9 66 62 13l15 15-53 53Z"/><path fill="#f2566c" d="M9 66 62 13l5 5-53 53Z"/><path fill="#d8dee2" d="m62 13 6-6 15 15-6 6Z"/><path fill="#f7a6ad" d="m68 7 3-3c4-4 9-2 12 1s5 8 1 12l-1 5Z"/></svg>
+    </article>
+    <div id="final">
+      <button id="abrazo" type="button">Recibir el abrazo</button>
+      <button id="releer" type="button">Leerla otra vez</button>
+    </div>
+  </section>
+</main>
+<noscript><p style="position:relative;z-index:9;padding:24px">Para abrir la carta hay que tener JavaScript activado.</p></noscript>
+
+<script src="js/three.min.js"></script>
+<script src="js/carta.js"></script>
+<script src="js/oso.js"></script>
+<script src="js/escena.js"></script>
+<script src="js/musica.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
