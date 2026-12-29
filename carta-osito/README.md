@@ -11,5 +11,10 @@ El texto **no está en el repo** (`carta.txt` y `js/carta.js` están en `.gitign
 
 Pruebas: `#ensayo` muestra la carta habilitada y `#cuenta` simula los últimos 10 segundos.
 
-La fecha se controla con el reloj del teléfono y el texto va codificado, no cifrado: alcanza para que no se
-lea de casualidad, no para frenar a alguien que inspeccione el código.
+Así, suelta, la fecha se controla con el reloj del teléfono y el texto va codificado, no cifrado.
+
+## Publicada en Vercel
+
+Sin `js/carta.js`, la página usa `api/carta.js`, que lee la variable de entorno `CARTA`
+(`{"nombre","abre","firma","texto"}`) y entrega el texto recién cuando el reloj del servidor pasa la hora.
+En ese modo `#ensayo` y `#cuenta` no hacen nada.

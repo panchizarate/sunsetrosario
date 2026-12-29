@@ -1,12 +1,17 @@
-(() => {
-  const $ = i => document.getElementById(i), C = window.CARTA || { nombre: 'vos', abre: '2027-01-01T00:00:00-03:00', firma: 'Oso', clave: 'x', sobre: '' };
+(async () => {
+  const $ = i => document.getElementById(i);
+  // Con js/carta.js la página anda sola; publicada, los datos salen de /api/carta y el texto recién a la hora.
+  const pedir = async () => { const r = await fetch('api/carta', { cache: 'no-store' }); if (!r.ok) throw new Error('api ' + r.status); return r.json(); };
+  const remota = !window.CARTA; let C = window.CARTA, desfase = 0;
+  for (let i = 0; !C; i++) { try { C = await pedir(); desfase = C.ahora - Date.now(); } catch (e) { $('bajada').textContent = 'Buscando al osito…'; await new Promise(f => setTimeout(f, Math.min(8000, 800 * 2 ** i))); } }
+  const ahora = () => Date.now() + desfase;
   const espera = ms => new Promise(f => setTimeout(f, ms)), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const texto = () => new TextDecoder().decode(Uint8Array.from(atob(C.sobre), (c, i) => c.charCodeAt(0) ^ C.clave.charCodeAt(i % C.clave.length)));
+  const texto = () => remota ? C.texto : new TextDecoder().decode(Uint8Array.from(atob(C.sobre), (c, i) => c.charCodeAt(0) ^ C.clave.charCodeAt(i % C.clave.length)));
 
   // Modos de prueba: #ensayo muestra la carta ya habilitada; #cuenta simula los últimos 10 segundos.
-  const ensayo = location.hash === '#ensayo', cuentaCorta = location.hash === '#cuenta';
+  const ensayo = !remota && location.hash === '#ensayo', cuentaCorta = !remota && location.hash === '#cuenta';
   const ABRE = ensayo ? 0 : cuentaCorta ? Date.now() + 10500 : Date.parse(C.abre);
-  addEventListener('hashchange', () => location.reload());
+  if (!remota) addEventListener('hashchange', () => location.reload());
 
   let modo = 'espera', escena = null; const musica = crearMusica();
   const pon = m => { modo = m; document.body.dataset.modo = m; };
@@ -19,12 +24,20 @@
   // --- Cuenta regresiva ---
   const dos = n => String(n).padStart(2, '0'); let reloj;
   function tic() {
-    const q = Math.max(0, Math.ceil((ABRE - Date.now()) / 1000));
+    const q = Math.max(0, Math.ceil((ABRE - ahora()) / 1000));
     for (const [id, v] of [['d', String(q / 86400 | 0)], ['h', dos((q / 3600 | 0) % 24)], ['m', dos((q / 60 | 0) % 60)], ['s', dos(q % 60)]]) { const e = $(id); if (e.textContent !== v) { e.textContent = v; e.classList.remove('cambia'); void e.offsetWidth; e.classList.add('cambia'); } }
-    if (q <= 0) return lista();
-    reloj = setTimeout(tic, 1000 - (Date.now() % 1000) + 5);
+    if (q <= 0) return remota && !C.texto ? buscar() : lista();
+    reloj = setTimeout(tic, 1000 - (ahora() % 1000) + 5);
+  }
+  // Llegó la hora: se le pide el texto al servidor, insistiendo si la conexión falla.
+  let buscando = false;
+  async function buscar() {
+    if (buscando) return; buscando = true;
+    for (let i = 0; !C.texto; i++) { try { const n = await pedir(); if (n.texto) { C = n; break; } } catch (e) { /* reintenta */ } if (i > 2) $('bajada').textContent = 'El osito está buscando señal para darte la carta…'; await espera(i < 5 ? 600 : 2500); }
+    buscando = false; lista();
   }
   function lista() {
+    if (modo !== 'espera') return;
     pon('lista'); $('titulo').textContent = `${C.nombre}, llegó tu carta`; $('bajada').textContent = 'El osito la terminó justo a tiempo.';
     $('cuenta').hidden = true; $('abrir').hidden = false;
     if (escena) { escena.modo('lista'); escena.fuegos = quieto ? 0 : 1.3; }
@@ -92,5 +105,5 @@
   addEventListener('pointermove', e => escena && escena.puntero(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1), { passive: true });
   let alto = 0, ancho = 0; addEventListener('resize', () => { if (innerWidth === ancho && Math.abs(innerHeight - alto) < 130) return; ancho = innerWidth; alto = innerHeight; escena && escena.medir(); alScroll(); });
   window.__carta = { escena, texto };
-  tic();
+  if (modo === 'espera') tic();
 })();
