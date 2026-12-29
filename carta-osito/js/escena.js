@@ -266,14 +266,14 @@ window.crearEscena = function (lienzo, nombre) {
     // sobre
     if (modo === 'lista' || modo === 'abriendo') {
       sobre.visible = true; oso.torso.localToWorld(dest.p.set(0, .86, .93)); dest.q.setFromEuler(rot.set(-.16, 0, Math.sin(t * 2.6) * .035)); dest.s = 1;
-      solapa.rotation.x = 0; papeles.forEach(m => m.emissiveIntensity = 0); pliego.position.y = 0; pliego.scale.setScalar(1);
+      solapa.rotation.x = 0; papeles.forEach(m => m.emissiveIntensity = .22); pliego.position.y = 0; pliego.scale.setScalar(1);
       if (abreT >= 0) {
         abreT += dt; const v = suave(abreT / 1.1), ab = suave((abreT - 1.05) / .65), sa = suave((abreT - 1.65) / .8);
         const dz = 3.3 / Math.min(1, cam.aspect * 1.25), al = aux.set(0, -.12, -dz); al.x = -(0.5 - enc.x) * 0; al.applyMatrix4(cam.matrixWorld);
         // compensa el corrimiento del encuadre para que quede en el centro real
         const m = 2 * dz * Math.tan(cam.fov * Math.PI / 360); al.addScaledVector(V(0, 1, 0).applyQuaternion(cam.quaternion), (enc.y - .5) * m);
         dest.p.lerp(al, v); auxQ.setFromEuler(rot.set(0, 0, Math.sin(v * Math.PI) * .22)).premultiply(cam.quaternion); dest.q.slerp(auxQ, v);
-        solapa.rotation.x = -Math.PI * 1.02 * ab; papeles.forEach(m => m.emissiveIntensity = 1.25 * v); solapa.position.z = .014 - .022 * ab; pliego.position.y = sa * .62; dest.s = 1 + sa * .05;
+        solapa.rotation.x = -Math.PI * 1.02 * ab; papeles.forEach(m => m.emissiveIntensity = .22 + 1.03 * v); solapa.position.z = .014 - .022 * ab; pliego.position.y = sa * .62; dest.s = 1 + sa * .05;
         if (abreT > 2.25 && resolver) { const f = resolver; resolver = null; f(); }
       }
       sobre.position.copy(dest.p); sobre.quaternion.copy(dest.q); sobre.scale.setScalar(dest.s);
@@ -316,7 +316,10 @@ window.crearEscena = function (lienzo, nombre) {
     toca(cx, cy) { ray.setFromCamera(new T.Vector2(cx / vw * 2 - 1, 1 - cy / vh * 2), cam); for (const [m, rr] of [[oso.cabeza, .85], [oso.torso, .95]]) { m.getWorldPosition(bola.center); bola.center.y += m === oso.cabeza ? .35 : .55; bola.radius = rr; if (ray.ray.intersectsSphere(bola)) return true; } return false; },
     reaccion(q) { if (q === 'espia') espia = 2.1; else { saludo = 1.8; oso.cabeza.getWorldPosition(aux); corazones(7, aux.clone().add(V(0, .5, .6)), .7); } },
     cabeza() { oso.cabeza.getWorldPosition(aux); aux.x += .62; aux.y += .82; aux.project(cam); return [(aux.x * .5 + .5) * vw, (.5 - aux.y * .5) * vh]; },
-    corazones: n => corazones(n, V(0, 1.2, 1.2), 1.5), _paso: paso, _capas: oso.capas
+    corazones: n => corazones(n, V(0, 1.2, 1.2), 1.5), _paso: paso, _capas: oso.capas,
+    // para sacar fotos: encuadre a mano y un fuego en un punto de la pantalla (-1 a 1)
+    _foto(q) { Object.assign(metaEnc, q); Object.assign(enc, metaEnc); }, _oso: oso,
+    _fuego(nx, ny, c, corazon) { const v = V(nx, ny, .5).unproject(cam).sub(cam.position), k = (-18 - cam.position.z) / v.z; estalla({ x: cam.position.x + v.x * k, y: cam.position.y + v.y * k, z: -18, c, corazon }); }
   };
   return api;
 };
