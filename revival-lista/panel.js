@@ -13,21 +13,44 @@ function crear(tag, texto, clase) {
   return e;
 }
 
+// Misma persona en dos registros: por ejemplo, la anotó un amigo y después se anotó sola.
+function buscarRepetidos() {
+  const vistos = new Map(), rep = new Set();
+  for (const a of anotados) for (const p of [a, ...a.grupo]) {
+    for (const k of ['n' + simple(p.nombre), p.telefono && 't' + p.telefono]) {
+      if (!k) continue;
+      if (vistos.has(k)) { rep.add(p); rep.add(vistos.get(k)); } else vistos.set(k, p);
+    }
+  }
+  return rep;
+}
+
 function pintar() {
   const total = anotados.reduce((s, a) => s + a.cantidad, 0);
   $('total').textContent = total;
   $('total-t').textContent = total === 1 ? 'persona' : 'personas';
   $('registros').textContent = plural(anotados.length, 'registro', 'registros') + '.';
   const q = simple($('buscar').value.trim()), num = q.replace(/\D/g, '');
-  const filas = anotados.filter((a) => !q || simple([a.nombre, ...a.acompanantes].join(' ')).includes(q) || (num && a.telefono.includes(num)));
+  const filas = anotados.filter((a) => !q || simple([a, ...a.grupo].map((p) => p.nombre).join(' ')).includes(q)
+    || (num && [a, ...a.grupo].some((p) => p.telefono && p.telefono.includes(num))));
+  const repetidos = buscarRepetidos();
   $('lista').replaceChildren(...filas.map((a) => {
     const li = crear('li');
     const datos = crear('div');
-    datos.append(crear('strong', a.nombre));
-    if (a.acompanantes.length) datos.append(crear('small', 'Con ' + a.acompanantes.join(', ')));
-    const wa = crear('a', '+' + a.telefono);
-    wa.href = 'https://wa.me/' + a.telefono; wa.target = '_blank'; wa.rel = 'noopener';
-    datos.append(wa, crear('small', fecha(a.creado)));
+    for (const p of [a, ...a.grupo]) {
+      const d = crear('div', null, 'quien');
+      d.append(crear('strong', p.nombre));
+      if (p.telefono) {
+        const wa = crear('a', '+' + p.telefono);
+        wa.href = 'https://wa.me/' + p.telefono; wa.target = '_blank'; wa.rel = 'noopener';
+        d.append(wa);
+      }
+      if (repetidos.has(p)) d.append(crear('small', 'Puede estar repetido', 'aviso'));
+      datos.append(d);
+    }
+    const sinNombre = a.cantidad - 1 - a.grupo.length;
+    if (sinNombre > 0) datos.append(crear('small', 'y ' + sinNombre + ' más sin nombre'));
+    datos.append(crear('small', 'Se anotó el ' + fecha(a.creado)));
     const b = crear('button', 'Borrar', 'texto');
     b.type = 'button'; b.setAttribute('aria-label', 'Borrar a ' + a.nombre);
     b.onclick = () => borrar(a);
@@ -81,8 +104,8 @@ $('salir').onclick = () => { try { localStorage.removeItem(LLAVE); } catch { /* 
 $('bajar').onclick = () => {
   // El apóstrofo evita que Excel ejecute como fórmula algo escrito por un invitado.
   const celda = (v) => { let t = String(v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
-  const filas = [['Nombre', 'Celular', 'Personas', 'Acompañantes', 'Se anotó']];
-  for (const a of anotados) filas.push([a.nombre, a.telefono, a.cantidad, a.acompanantes.join(', '), fecha(a.creado)]);
+  const filas = [['Nombre y apellido', 'WhatsApp', 'Anotado por', 'Fecha']];
+  for (const a of anotados) for (const p of [a, ...a.grupo]) filas.push([p.nombre, p.telefono || '', p === a ? '' : a.nombre, fecha(a.creado)]);
   const url = URL.createObjectURL(new Blob(['\ufeff' + filas.map((f) => f.map(celda).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   const l = crear('a'); l.href = url; l.download = 'lista-revival.csv'; l.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);

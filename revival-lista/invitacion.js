@@ -1,70 +1,85 @@
 const MAX = 10;
 const GUARDADO = 'revival-anotado';
-let cantidad = 1;
 
 function leer() { try { return JSON.parse(localStorage.getItem(GUARDADO)); } catch { return null; } }
 function guardar(d) { try { localStorage.setItem(GUARDADO, JSON.stringify(d)); } catch { /* modo privado */ } }
+const filas = () => [...$('personas').children];
 
-function ponerCantidad(n) {
-  cantidad = Math.min(MAX, Math.max(1, n));
-  $('cantidad').textContent = cantidad;
-  $('menos').disabled = cantidad === 1;
-  $('mas').disabled = cantidad === MAX;
-  const caja = $('acomp');
-  while (caja.querySelectorAll('input').length > cantidad - 1) caja.lastElementChild.remove();
-  while (caja.querySelectorAll('input').length < cantidad - 1) {
-    const i = document.createElement('input');
-    const k = caja.querySelectorAll('input').length + 1;
-    i.maxLength = 80; i.autocomplete = 'off'; i.autocapitalize = 'words';
-    i.placeholder = 'Nombre y apellido';
-    i.setAttribute('aria-label', 'Nombre del acompañante ' + k);
-    caja.append(i);
+// La primera persona lleva WhatsApp obligatorio; en las demás es opcional.
+function sumar(datos = {}) {
+  const f = $('persona').content.firstElementChild.cloneNode(true);
+  $('personas').append(f);
+  for (const c of ['nombre', 'telefono']) {
+    const i = f.querySelector('.i-' + c);
+    i.value = datos[c] || '';
+    i.oninput = () => marcar(f, c, false);
   }
-  caja.hidden = cantidad === 1;
+  f.querySelector('.quitar').onclick = () => { f.remove(); numerar(); $('sumar').focus(); };
+  numerar();
+  return f;
 }
 
-function marcar(campo, mal) {
-  $('e-' + campo).hidden = !mal;
-  if (mal) $(campo).setAttribute('aria-invalid', 'true'); else $(campo).removeAttribute('aria-invalid');
+function numerar() {
+  filas().forEach((f, n) => {
+    f.querySelector('legend').textContent = n ? 'Persona ' + (n + 1) : 'Tus datos';
+    f.querySelector('.quien b').textContent = 'Persona ' + (n + 1);
+    f.querySelector('.quitar').setAttribute('aria-label', 'Quitar a la persona ' + (n + 1));
+    for (const c of ['nombre', 'telefono']) {
+      const i = f.querySelector('.i-' + c), id = c + n;
+      i.id = id; i.autocomplete = n ? 'off' : (c === 'nombre' ? 'name' : 'tel');
+      i.setAttribute('aria-describedby', 'e-' + id);
+      f.querySelector('.e-' + c).id = 'e-' + id;
+      i.closest('.campo').querySelector('label').htmlFor = id;
+    }
+    const l = f.querySelector('.i-telefono').closest('.campo').querySelector('label');
+    l.textContent = 'Número de WhatsApp';
+    if (n) { const o = document.createElement('span'); o.className = 'opcional'; o.textContent = ' (opcional)'; l.append(o); }
+  });
+  $('sumar').hidden = filas().length >= MAX;
+}
+
+function marcar(f, campo, mal) {
+  f.querySelector('.e-' + campo).hidden = !mal;
+  const i = f.querySelector('.i-' + campo);
+  if (mal) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid');
 }
 function fallar(texto) { $('falla').textContent = texto; $('falla').hidden = !texto; }
 function ver(que) { for (const id of ['form', 'listo', 'cerrada']) $(id).hidden = id !== que; }
 
-function mostrarListo(d) {
-  $('t-listo').textContent = 'Listo, ' + d.nombre.split(' ')[0] + '. Ya estás en la lista.';
-  $('r-cant').textContent = d.cantidad === 1 ? '1 persona' : d.cantidad + ' personas';
+function mostrarListo(personas) {
+  $('t-anotados').textContent = personas.length === 1 ? 'Anotamos a 1 persona:' : 'Anotamos a ' + personas.length + ' personas:';
+  $('anotados').replaceChildren(...personas.map((p) => {
+    const li = document.createElement('li'); li.textContent = p.nombre; return li;
+  }));
   $('wsp').href = 'https://wa.me/?text=' + encodeURIComponent(
-    'Me anoté para REVIVAL, el sunset del miércoles 6 de enero en KOTA, Pinamar. ¿Venís? Anotate acá: ' + location.origin);
+    'Me anoté para REVIVAL, el sunset del miércoles 6 de enero en KOTA, Pinamar. La entrada es gratis. Anotate acá: ' + location.origin);
   ver('listo');
 }
 
-$('menos').onclick = () => ponerCantidad(cantidad - 1);
-$('mas').onclick = () => ponerCantidad(cantidad + 1);
-for (const c of ['nombre', 'telefono']) $(c).oninput = () => marcar(c, false);
+$('sumar').onclick = () => sumar().querySelector('.i-nombre').focus();
 
 $('form').onsubmit = async (e) => {
   e.preventDefault();
   fallar('');
-  const d = {
-    nombre: $('nombre').value.trim().replace(/\s+/g, ' '),
-    telefono: $('telefono').value.trim(),
-    cantidad,
-    acompanantes: [...$('acomp').querySelectorAll('input')].map((i) => i.value.trim()).filter(Boolean),
-  };
-  marcar('nombre', d.nombre.length < 2);
-  marcar('telefono', d.telefono.replace(/\D/g, '').length < 8);
+  const personas = filas().map((f, n) => {
+    const nombre = f.querySelector('.i-nombre').value.trim().replace(/\s+/g, ' ');
+    const telefono = f.querySelector('.i-telefono').value.trim();
+    marcar(f, 'nombre', !/^\S+ \S/.test(nombre));
+    marcar(f, 'telefono', (n === 0 || telefono !== '') && telefono.replace(/\D/g, '').length < 8);
+    return { nombre, telefono };
+  });
   const malo = document.querySelector('[aria-invalid=true]');
   if (malo) return malo.focus();
 
   const b = $('enviar');
   b.disabled = true; b.textContent = 'Anotando…';
   try {
-    const r = await rpc('revival_anotar', {
-      p_nombre: d.nombre, p_telefono: d.telefono, p_cantidad: d.cantidad,
-      p_acompanantes: d.acompanantes, p_web: $('web').value,
+    const r = await rpc('revival_anotar_grupo', {
+      p_nombre: personas[0].nombre, p_telefono: personas[0].telefono,
+      p_grupo: personas.slice(1), p_web: $('web').value,
     });
-    if (r.ok) { guardar(d); mostrarListo(d); $('listo').focus({ preventScroll: true }); $('listo').scrollIntoView({ block: 'center' }); }
-    else if (r.error === 'nombre' || r.error === 'telefono') { marcar(r.error, true); $(r.error).focus(); }
+    if (r.ok) { guardar({ personas }); mostrarListo(personas); $('listo').focus({ preventScroll: true }); $('listo').scrollIntoView({ block: 'center' }); }
+    else if (r.error === 'nombre' || r.error === 'telefono') { const f = filas()[r.persona]; marcar(f, r.error, true); f.querySelector('.i-' + r.error).focus(); }
     else if (r.error === 'cerrada') ver('cerrada');
     else if (r.error === 'espera') fallar('Hubo muchos registros desde esta conexión. Probá con tus datos móviles o en un rato.');
     else fallar('No pudimos anotarte. Revisá los datos y probá de nuevo.');
@@ -76,15 +91,11 @@ $('form').onsubmit = async (e) => {
 
 $('cambiar').onclick = () => {
   const d = leer();
-  if (d) {
-    $('nombre').value = d.nombre; $('telefono').value = d.telefono;
-    ponerCantidad(d.cantidad);
-    $('acomp').querySelectorAll('input').forEach((i, n) => { i.value = d.acompanantes[n] || ''; });
-  }
-  ver('form'); $('nombre').focus();
+  if (d && d.personas) { $('personas').replaceChildren(); d.personas.forEach((p) => sumar(p)); }
+  ver('form'); filas()[0].querySelector('.i-nombre').focus();
 };
 
-ponerCantidad(1);
+sumar();
 const previo = leer();
-if (previo) mostrarListo(previo);
+if (previo && previo.personas) mostrarListo(previo.personas);
 else rpc('revival_estado').then((abierta) => { if (abierta === false) ver('cerrada'); }).catch(() => {});

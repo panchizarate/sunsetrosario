@@ -11,24 +11,24 @@ h1 svg{display:block;width:min(100%,21rem);margin:.5rem auto 0;fill:var(--crema)
 h2{font-weight:700;font-size:1.75rem;line-height:1.15;text-wrap:balance}
 h2+p{margin-top:.35rem;color:var(--marron-2)}
 fieldset{border:0;padding:0;min-width:0}
-.cantidad{display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.cantidad small{display:block;font-weight:400;font-size:1rem;color:var(--marron-2)}
-.pasos{display:flex;align-items:center;flex:none}
-.pasos button{width:3rem;height:3rem;border-radius:50%;border:1.5px solid var(--marron);background:none;display:grid;place-items:center;transition:background .2s,color .2s}
-@media (hover:hover){.pasos button:hover:not(:disabled){background:var(--marron);color:var(--crema)}}
-.pasos button:active:not(:disabled){background:var(--arena)}
-.pasos button:disabled{opacity:.3;cursor:default}
-.pasos svg,.boton svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.boton svg{margin-top:-.3rem}
-.pasos output{min-width:3.25rem;text-align:center;font-weight:700;font-size:1.75rem;padding-top:.3rem}
-.acomp input{margin-top:.6rem}
-.enviar{margin-top:1.75rem}
+.persona+.persona{margin-top:1.5rem;padding-top:1rem;border-top:1.5px solid var(--arena)}
+.persona .campo{margin-top:1rem}
+.quien{display:flex;justify-content:space-between;align-items:center;font-size:1.25rem}
+.quien .texto{font-size:1rem;margin-right:-.75rem}
+.persona:first-child .quien{display:none}
+.persona:first-child .campo:first-of-type{margin-top:1.25rem}
+.opcional{font-weight:400;color:var(--marron-2)}
+.sumar{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:3.25rem;margin-top:1.5rem;padding:.3rem 1rem 0;border:1.5px solid var(--marron);border-radius:99px;background:none;font-weight:600;transition:background .2s}
+.sumar:active{background:var(--arena)}
+@media (hover:hover){.sumar:hover{background:var(--arena)}}
+.sumar svg{width:1.25rem;height:1.25rem;margin-top:-.3rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.enviar{margin-top:.75rem}
 #falla{margin-top:1rem}
 .nota{margin-top:1rem;font-size:1rem;color:var(--marron-2);text-align:center}
 .trampa{position:absolute;left:-9999px}
-.listo ul{list-style:none;padding:0;margin:1.25rem 0 1.5rem;border-top:1.5px solid var(--arena)}
-.listo li{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0 .55rem;border-bottom:1.5px solid var(--arena)}
-.listo li b{text-align:right;overflow-wrap:anywhere}
+.listo h3{font-size:1.125rem;font-weight:600;margin-top:1.5rem}
+.listo ul{list-style:none;padding:0;margin:.5rem 0 1.5rem;border-top:1.5px solid var(--arena)}
+.listo li{padding:.7rem 0 .45rem;border-bottom:1.5px solid var(--arena);overflow-wrap:anywhere}
 .listo .texto{display:block;margin:.5rem auto 0}
 .ola{display:block;width:6.5rem;margin:0 0 1rem;fill:none;stroke:var(--marron);stroke-width:7;stroke-linecap:round}
 footer a{color:var(--crema);text-underline-offset:.3em;display:inline-block;padding:.75rem}

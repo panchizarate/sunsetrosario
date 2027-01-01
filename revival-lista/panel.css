@@ -16,6 +16,9 @@ li strong{display:block;overflow-wrap:anywhere}
 li small{display:block;font-size:1rem;color:var(--marron-2);overflow-wrap:anywhere}
 li a{color:var(--marron);text-underline-offset:.25em;display:inline-block;padding:.35rem 0}
 li .texto{padding:.1rem 0 .75rem .75rem;font-size:1rem}
+li .quien{padding-bottom:.6rem}
+li .quien a{display:block;padding:.2rem 0}
+li .aviso{color:var(--error);font-weight:600}
 #vacio{padding:2rem 0;color:var(--marron-2)}
 #panel footer{margin-top:1.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:0 .5rem}
 @media (min-width:40rem){.barra{grid-template-columns:1fr auto}.barra .boton{min-height:3.25rem;width:auto}}
