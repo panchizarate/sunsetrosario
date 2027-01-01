@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>REVIVAL · Anotate en la lista</title>
 <meta name="description" content="Sunset Rosarino +35. Miércoles 6 de enero en KOTA Club de Mar, Pinamar. Entrada gratis. Anotate en la lista.">
+<meta name="color-scheme" content="light only">
+<meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#160a04">
 <meta property="og:type" content="website">
 <meta property="og:title" content="REVIVAL · Anotate en la lista">
@@ -35,8 +37,10 @@
 <form id="form" novalidate>
 <h2>Anotate en la lista</h2>
 <p>La entrada es gratis. Podés anotar también a los que vienen con vos.</p>
+<noscript><p class="error">Para anotarte hace falta activar JavaScript en el navegador. También podés escribirnos por Instagram a @sunsetrosarino.</p></noscript>
 <div id="personas"></div>
 <button type="button" class="sumar" id="sumar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Agregar otra persona</button>
+<p class="nota" id="tope" hidden>Son 10 por registro. Si vienen más, anotá estos y después cargá al resto.</p>
 <div class="trampa" aria-hidden="true"><label>No completar <input id="web" tabindex="-1" autocomplete="off"></label></div>
 <p class="error" id="falla" role="alert" hidden></p>
 <button class="boton enviar" id="enviar">Anotarme</button>
@@ -49,8 +53,9 @@
 <p>¡Te esperamos el miércoles 6 de enero en KOTA Club de Mar, Pinamar!</p>
 <h3 id="t-anotados"></h3>
 <ul id="anotados"></ul>
-<a class="boton" id="wsp" target="_blank" rel="noopener">Invitar por WhatsApp</a>
+<a class="boton" id="wsp">Invitar por WhatsApp</a>
 <button type="button" class="texto" id="cambiar">Cambiar datos o agregar personas</button>
+<button type="button" class="texto" id="otro">Hacer un registro nuevo</button>
 </div>
 
 <div id="cerrada" hidden><h2>La lista ya cerró</h2><p>Si tenés alguna duda, escribinos por Instagram.</p></div>
@@ -61,13 +66,16 @@
 <fieldset class="persona">
 <legend class="sr"></legend>
 <div class="quien"><b></b><button type="button" class="texto quitar">Quitar</button></div>
-<div class="campo"><label>Nombre y apellido</label><input class="i-nombre" autocapitalize="words" maxlength="80">
-<p class="error e-nombre" hidden>Escribí nombre y apellido.</p></div>
-<div class="campo"><label>Número de WhatsApp</label><input class="i-telefono" type="tel" maxlength="25" placeholder="341 555 1234">
-<p class="error e-telefono" hidden>Revisá el número: va con código de área, por ejemplo 341 555 1234.</p></div>
+<div class="campo"><label class="l-nombre">Nombre y apellido</label><input class="i-nombre" type="text" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="80">
+<p class="error e-nombre" hidden></p></div>
+<div class="campo"><label class="l-telefono">Número de WhatsApp<span class="opcional"> (opcional)</span></label>
+<div class="numero"><div class="pais"><span class="codigo" aria-hidden="true">+54</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.5"/></svg><select class="i-pais" aria-label="País del número" autocomplete="off"></select></div>
+<input class="i-telefono" type="tel" inputmode="tel" maxlength="30"></div>
+<p class="error e-telefono" hidden></p></div>
 </fieldset>
 </template>
 <script src="/api.js"></script>
+<script src="/telefono.js"></script>
 <script src="/invitacion.js"></script>
 </body>
 </html>

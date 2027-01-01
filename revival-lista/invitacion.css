@@ -6,7 +6,7 @@ main{min-height:100vh;min-height:100svh;padding:2.25rem 1.25rem 3rem;display:gri
 .marca{font-weight:600;font-size:min(4.2vw,1.2rem);letter-spacing:.32em;margin-right:-.32em;text-transform:uppercase}
 h1 svg{display:block;width:min(100%,21rem);margin:.5rem auto 0;fill:var(--crema);overflow:visible}
 .lema{font-size:1.3rem;margin-top:1.1rem}
-.fecha{font-family:Marcellus,serif;font-size:min(7.4vw,2.4rem);line-height:1.15;color:var(--oro);margin-top:1.4rem;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.fecha{font-family:Marcellus,serif;font-size:min(7.4vw,2.4rem);line-height:1.15;color:var(--oro);margin-top:1.4rem;text-transform:uppercase;letter-spacing:.03em}
 .lugar{font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-top:.5rem;font-size:min(4vw,1.1rem)}
 .datos{margin-top:.15rem}
 .claro{width:100%;max-width:28rem;background:var(--crema);color:var(--marron);border-radius:1.5rem;padding:1.75rem 1.35rem 1.5rem;box-shadow:0 24px 60px -20px rgba(10,3,0,.75)}
@@ -19,6 +19,13 @@ fieldset{border:0;padding:0;min-width:0}
 .quien .texto{font-size:1rem;margin-right:-.75rem}
 .persona:first-child .quien{display:none}
 .persona:first-child .campo:first-of-type{margin-top:1.25rem}
+.numero{display:flex;margin-top:.35rem}
+.numero input{margin-top:0;border-radius:0 .75rem .75rem 0;min-width:0}
+.pais{position:relative;flex:none;display:flex;align-items:center;height:3.25rem;padding:0 .8rem 0 1rem;border:1.5px solid #b79c82;border-right:0;border-radius:.75rem 0 0 .75rem;background:var(--arena);font-weight:600}
+.pais .codigo{padding-top:.3rem}
+.pais svg{width:.75rem;margin-left:.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pais select{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;font-size:1.125rem;cursor:pointer}
+.pais:focus-within{outline:3px solid var(--marron);outline-offset:2px;z-index:1}
 .opcional{font-weight:400;color:var(--marron-2)}
 .sumar{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:3.25rem;margin-top:1.5rem;padding:.3rem 1rem 0;border:1.5px solid var(--marron);border-radius:99px;background:none;font-weight:600;transition:background .2s}
 .sumar:active{background:var(--arena)}
@@ -32,6 +39,7 @@ fieldset{border:0;padding:0;min-width:0}
 .listo h3{font-size:1.125rem;font-weight:600;margin-top:1.5rem}
 .listo ul{list-style:none;padding:0;margin:.5rem 0 1.5rem;border-top:1.5px solid var(--arena)}
 .listo li{padding:.7rem 0 .45rem;border-bottom:1.5px solid var(--arena);overflow-wrap:anywhere}
+.listo li small{display:block;font-size:1rem;color:var(--marron-2)}
 .listo .texto{display:block;margin:.5rem auto 0}
 .ola{display:block;width:6.5rem;margin:0 0 1rem;fill:none;stroke:var(--marron);stroke-width:7;stroke-linecap:round}
 footer a{color:var(--crema);text-underline-offset:.3em;display:inline-block;padding:.75rem}

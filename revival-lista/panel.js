@@ -105,7 +105,7 @@ $('bajar').onclick = () => {
   // El apóstrofo evita que Excel ejecute como fórmula algo escrito por un invitado.
   const celda = (v) => { let t = String(v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
   const filas = [['Nombre y apellido', 'WhatsApp', 'Anotado por', 'Fecha']];
-  for (const a of anotados) for (const p of [a, ...a.grupo]) filas.push([p.nombre, p.telefono || '', p === a ? '' : a.nombre, fecha(a.creado)]);
+  for (const a of anotados) for (const p of [a, ...a.grupo]) filas.push([p.nombre, p.telefono ? 'wa.me/' + p.telefono : '', p === a ? '' : a.nombre, fecha(a.creado)]);
   const url = URL.createObjectURL(new Blob(['\ufeff' + filas.map((f) => f.map(celda).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   const l = crear('a'); l.href = url; l.download = 'lista-revival.csv'; l.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
