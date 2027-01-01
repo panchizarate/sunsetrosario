@@ -22,4 +22,6 @@ input::placeholder{color:#806450;opacity:1}
 input:hover{border-color:var(--marron-2)}
 .claro :focus-visible{outline-color:var(--marron)}
 input[aria-invalid=true]{border-color:var(--error)}
+/* Saca el amarillo del autocompletado */
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--marron);-webkit-box-shadow:inset 0 0 0 100px #fffaf2;box-shadow:inset 0 0 0 100px #fffaf2;transition:background-color 99999s}
 .error{color:var(--error);font-weight:600;font-size:1rem;margin-top:.4rem}

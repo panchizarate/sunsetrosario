@@ -1,5 +1,7 @@
-.mar{position:fixed;inset:0;height:100lvh;z-index:-1;background:linear-gradient(rgba(22,10,4,.34),rgba(22,10,4,.34)),#2a1408 url(/a/mar.webp) 50% 0/cover}
-main{min-height:100svh;padding:2.25rem 1.25rem 3rem;display:grid;gap:2rem;justify-items:center;align-content:start}
+/* El mar se desplaza con la página (fijo se cortaba en iPhone) y se funde con el color de fondo arriba y abajo. */
+body{position:relative}
+.mar{position:absolute;top:0;left:0;right:0;height:max(100vh,60rem);max-height:100%;z-index:-1;background:linear-gradient(var(--noche),rgba(22,10,4,.34) 7rem,rgba(22,10,4,.34) 60%,var(--noche)),url(/a/mar.webp?v=2) 50% 0/cover no-repeat}
+main{min-height:100vh;min-height:100svh;padding:2.25rem 1.25rem 3rem;display:grid;gap:2rem;justify-items:center;align-content:start}
 .fiesta{text-align:center;max-width:30rem;width:100%}
 .marca{font-weight:600;font-size:min(4.2vw,1.2rem);letter-spacing:.32em;margin-right:-.32em;text-transform:uppercase}
 h1 svg{display:block;width:min(100%,21rem);margin:.5rem auto 0;fill:var(--crema);overflow:visible}
@@ -25,6 +27,7 @@ fieldset{border:0;padding:0;min-width:0}
 .enviar{margin-top:.75rem}
 #falla{margin-top:1rem}
 .nota{margin-top:1rem;font-size:1rem;color:var(--marron-2);text-align:center}
+#listo{outline:0}
 .trampa{position:absolute;left:-9999px}
 .listo h3{font-size:1.125rem;font-weight:600;margin-top:1.5rem}
 .listo ul{list-style:none;padding:0;margin:.5rem 0 1.5rem;border-top:1.5px solid var(--arena)}

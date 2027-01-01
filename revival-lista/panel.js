@@ -90,7 +90,7 @@ async function cargar() {
 function avisar(t) { $('aviso').textContent = t; $('aviso').hidden = false; }
 
 async function accion(f, datos) {
-  try { if (!(await rpc(f, { p_clave: clave, ...datos }))) throw 0; await cargar(); }
+  try { if (!(await rpc(f, { p_clave: clave, ...datos }, 1))) throw 0; await cargar(); }
   catch { avisar('No se pudo guardar el cambio. Probá de nuevo.'); }
 }
 function borrar(a) {

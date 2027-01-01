@@ -2,14 +2,26 @@
 const BASE = 'https://nqnnbiidbyvwwhsoesrk.supabase.co/rest/v1/rpc/';
 const CLAVE_PUBLICA = 'sb_publishable_V70MXG-dNFbI3kTyA0casw_LosmyaQm';
 
-async function rpc(funcion, datos = {}) {
-  const r = await fetch(BASE + funcion, {
-    method: 'POST',
-    headers: { apikey: CLAVE_PUBLICA, 'Content-Type': 'application/json' },
-    body: JSON.stringify(datos),
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.json();
+// Con mala señal reintenta solo. Repetir un envío no duplica: el registro se identifica por el WhatsApp.
+async function rpc(funcion, datos = {}, intentos = 3) {
+  for (let n = 1; ; n++) {
+    const corte = new AbortController();
+    const reloj = setTimeout(() => corte.abort(), 10000);
+    try {
+      const r = await fetch(BASE + funcion, {
+        method: 'POST',
+        headers: { apikey: CLAVE_PUBLICA, 'Content-Type': 'application/json' },
+        body: JSON.stringify(datos),
+        signal: corte.signal,
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } catch (e) {
+      if (n >= intentos) throw e;
+      await new Promise((ok) => setTimeout(ok, n * 800));
+    } finally {
+      clearTimeout(reloj);
+    }
+  }
 }
 const $ = (id) => document.getElementById(id);
