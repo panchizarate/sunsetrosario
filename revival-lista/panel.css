@@ -1,0 +1,21 @@
+html,body{background:var(--crema)}
+body{color:var(--marron)}
+#entrar{max-width:24rem;margin:0 auto;padding:18svh 1.25rem 2rem}
+#entrar h1{font-size:2rem;line-height:1.1}
+#entrar .boton{margin-top:1.25rem}
+#panel{max-width:46rem;margin:0 auto;padding:2rem 1.25rem 3rem}
+#panel h1{font-size:1.75rem;line-height:1;font-weight:600}
+#total{font-size:4rem;font-weight:700;font-variant-numeric:tabular-nums}
+header p{color:var(--marron-2);margin-top:.25rem}
+.barra{display:grid;gap:.75rem;margin-top:1.5rem}
+.barra input{margin:0}
+ol{list-style:none;padding:0;margin-top:1.25rem;border-top:1.5px solid var(--arena)}
+li{display:grid;grid-template-columns:3rem minmax(0,1fr) auto;gap:.25rem .75rem;padding:.9rem 0 .7rem;border-bottom:1.5px solid var(--arena);align-items:start}
+li .n{font-weight:700;font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+li strong{display:block;overflow-wrap:anywhere}
+li small{display:block;font-size:1rem;color:var(--marron-2);overflow-wrap:anywhere}
+li a{color:var(--marron);text-underline-offset:.25em;display:inline-block;padding:.35rem 0}
+li .texto{padding:.1rem 0 .75rem .75rem;font-size:1rem}
+#vacio{padding:2rem 0;color:var(--marron-2)}
+#panel footer{margin-top:1.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:0 .5rem}
+@media (min-width:40rem){.barra{grid-template-columns:1fr auto}.barra .boton{min-height:3.25rem;width:auto}}

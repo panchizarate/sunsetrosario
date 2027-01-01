@@ -1,0 +1,47 @@
+.mar{position:fixed;inset:0;height:100lvh;z-index:-1;background:linear-gradient(rgba(22,10,4,.34),rgba(22,10,4,.34)),#2a1408 url(/a/mar.webp) 50% 0/cover}
+main{min-height:100svh;padding:2.25rem 1.25rem 3rem;display:grid;gap:2rem;justify-items:center;align-content:start}
+.fiesta{text-align:center;max-width:30rem;width:100%}
+.marca{font-weight:600;font-size:min(4.2vw,1.2rem);letter-spacing:.32em;margin-right:-.32em;text-transform:uppercase}
+h1 svg{display:block;width:min(100%,21rem);margin:.5rem auto 0;fill:var(--crema);overflow:visible}
+.lema{font-size:1.3rem;margin-top:1.1rem}
+.fecha{font-family:Marcellus,serif;font-size:min(7.4vw,2.4rem);line-height:1.15;color:var(--oro);margin-top:1.4rem;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.lugar{font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-top:.5rem;font-size:min(4vw,1.1rem)}
+.datos{margin-top:.15rem}
+.claro{width:100%;max-width:28rem;background:var(--crema);color:var(--marron);border-radius:1.5rem;padding:1.75rem 1.35rem 1.5rem;box-shadow:0 24px 60px -20px rgba(10,3,0,.75)}
+h2{font-weight:700;font-size:1.75rem;line-height:1.15;text-wrap:balance}
+h2+p{margin-top:.35rem;color:var(--marron-2)}
+fieldset{border:0;padding:0;min-width:0}
+.cantidad{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.cantidad small{display:block;font-weight:400;font-size:1rem;color:var(--marron-2)}
+.pasos{display:flex;align-items:center;flex:none}
+.pasos button{width:3rem;height:3rem;border-radius:50%;border:1.5px solid var(--marron);background:none;display:grid;place-items:center;transition:background .2s,color .2s}
+@media (hover:hover){.pasos button:hover:not(:disabled){background:var(--marron);color:var(--crema)}}
+.pasos button:active:not(:disabled){background:var(--arena)}
+.pasos button:disabled{opacity:.3;cursor:default}
+.pasos svg,.boton svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.boton svg{margin-top:-.3rem}
+.pasos output{min-width:3.25rem;text-align:center;font-weight:700;font-size:1.75rem;padding-top:.3rem}
+.acomp input{margin-top:.6rem}
+.enviar{margin-top:1.75rem}
+#falla{margin-top:1rem}
+.nota{margin-top:1rem;font-size:1rem;color:var(--marron-2);text-align:center}
+.trampa{position:absolute;left:-9999px}
+.listo ul{list-style:none;padding:0;margin:1.25rem 0 1.5rem;border-top:1.5px solid var(--arena)}
+.listo li{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0 .55rem;border-bottom:1.5px solid var(--arena)}
+.listo li b{text-align:right;overflow-wrap:anywhere}
+.listo .texto{display:block;margin:.5rem auto 0}
+.ola{display:block;width:6.5rem;margin:0 0 1rem;fill:none;stroke:var(--marron);stroke-width:7;stroke-linecap:round}
+footer a{color:var(--crema);text-underline-offset:.3em;display:inline-block;padding:.75rem}
+@media (prefers-reduced-motion:no-preference){
+ .listo .ola path{stroke-dasharray:260;animation:ola 1.1s cubic-bezier(.16,1,.3,1) both}
+ @keyframes ola{from{stroke-dashoffset:260}to{stroke-dashoffset:0}}
+}
+@media (min-width:60rem){
+ main{grid-template-columns:minmax(0,34rem) 28rem;justify-content:center;align-content:center;align-items:center;column-gap:5rem;padding:3rem}
+ .fiesta{max-width:none}
+ h1 svg{width:30rem}
+ .fecha{font-size:2.9rem}
+ .lema{font-size:1.5rem}
+ .claro{padding:2.25rem 2rem 1.75rem}
+ footer{grid-column:1/-1}
+}

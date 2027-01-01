@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#fff3e2">
+<title>REVIVAL · Lista</title>
+<link rel="icon" href="/a/icono.png">
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/panel.css">
+</head>
+<body class="claro">
+<form id="entrar" hidden>
+<h1>Lista de REVIVAL</h1>
+<div class="campo"><label for="clave">Clave del panel</label>
+<input id="clave" type="password" autocomplete="current-password" autocapitalize="none" aria-describedby="e-clave">
+<p class="error" id="e-clave" role="alert" hidden></p></div>
+<button class="boton">Ver la lista</button>
+</form>
+<main id="panel" hidden>
+<header><h1><span id="total">0</span> <span id="total-t">personas</span></h1>
+<p><span id="registros"></span> <span id="hora"></span></p></header>
+<p class="error" id="aviso" role="alert" hidden></p>
+<div class="barra">
+<label class="sr" for="buscar">Buscar</label><input id="buscar" type="search" placeholder="Buscar por nombre o celular">
+<button type="button" class="boton" id="bajar">Descargar Excel (CSV)</button>
+</div>
+<ol id="lista"></ol>
+<p id="vacio" hidden></p>
+<footer><p id="estado"></p><button type="button" class="texto" id="abrir"></button><button type="button" class="texto" id="salir">Salir</button></footer>
+</main>
+<script src="/api.js"></script>
+<script src="/panel.js"></script>
+</body>
+</html>
