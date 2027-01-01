@@ -2,7 +2,7 @@
 @font-face{font-family:Marcellus;src:url(/a/marcellus.woff2) format("woff2");font-display:swap}
 :root{--crema:#fff3e2;--arena:#ead9c1;--oro:#ffc983;--marron:#3a2417;--marron-2:#6b4a35;--noche:#160a04;--error:#9c2410}
 *{box-sizing:border-box;margin:0}
-html{-webkit-text-size-adjust:100%;background:var(--noche)}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;background:var(--noche)}
 body{font-family:Josefin,"Century Gothic",sans-serif;font-size:1.125rem;line-height:1.45;color:var(--crema);accent-color:var(--marron)}
 ::selection{background:var(--oro);color:var(--noche)}
 button,input{font:inherit;color:inherit}
